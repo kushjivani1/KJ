@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KJ: recoil control for PUBG</title>
+<meta name="description" content="KJ is a Windows app for PUBG: BATTLEGROUNDS. It pulls the mouse down while you fire, zooms inside your scope, picks up loot and marks the map.">
+<!-- Only people with the link should find this page: search engines are asked not to list it. -->
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#15171A">
+<link rel="icon" href="img/kj-icon-64.png">
+<link rel="apple-touch-icon" href="img/kj-icon-180.png">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="bar">
+  <a class="mark" href="#top" aria-label="KJ, back to the top"><img src="img/kj.png" alt="KJ" width="512" height="367"></a>
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+  <nav id="nav" aria-label="Sections">
+    <a href="#spray">The spray</a>
+    <a href="#inside">Inside KJ</a>
+    <a href="#clips">Clips</a>
+    <a href="#download">Download</a>
+    <a href="#help">Help</a>
+    <a href="#key">Get a key</a>
+  </nav>
+</header>
+
+<main id="main">
+
+<section class="hero" id="top">
+  <div class="hero-film" aria-hidden="true">
+    <video muted playsinline preload="metadata" poster="clips/bg-zoom.jpg"></video>
+  </div>
+  <div class="hero-text">
+    <h1>KJ holds your spray down</h1>
+    <p>It pulls the mouse down while you fire, so your gun climbs less. It also zooms inside your scope, picks up loot and marks the map.</p>
+    <p class="buttons">
+      <a class="btn go" data-new="link button" href="https://github.com/kushjivani1/KJ/releases/download/v6.2-beta.34/KJ-Version-1.4.exe">Download Version 1.4</a>
+      <a class="btn" href="#key">Get a key</a>
+    </p>
+    <p class="small">For PUBG: BATTLEGROUNDS on Windows 10 and 11. One file, nothing to install.</p>
+  </div>
+  <button class="film-btn" type="button" hidden>Pause the clip</button>
+</section>
+
+<section class="spray" id="spray">
+  <div class="spray-head">
+    <h2>Hold the trigger</h2>
+    <p>Thirty rounds, fired twice: once on their own, once with KJ pulling down.</p>
+    <button class="btn go trigger" type="button">Hold to fire</button>
+    <p class="small" id="spray-note">This is a drawing of the idea, not a measurement. In PUBG you still aim, and you set how hard KJ pulls.</p>
+  </div>
+  <div class="boards" aria-describedby="spray-note">
+    <figure>
+      <svg class="board" data-kj="0" viewBox="0 0 300 400" role="img" aria-label="Shots climbing up the board without KJ"></svg>
+      <figcaption>On its own</figcaption>
+    </figure>
+    <figure>
+      <svg class="board" data-kj="1" viewBox="0 0 300 400" role="img" aria-label="Shots staying close to the middle with KJ"></svg>
+      <figcaption class="with">With KJ</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="inside" id="inside">
+  <h2>Inside KJ</h2>
+  <div class="app">
+    <div class="tabs" role="tablist" aria-label="Parts of KJ" aria-orientation="vertical">
+      <button role="tab" id="t-recoil" aria-controls="p-recoil" aria-selected="true">Recoil</button>
+      <button role="tab" id="t-zoom" aria-controls="p-zoom" aria-selected="false" tabindex="-1">Scope zoom</button>
+      <button role="tab" id="t-pickup" aria-controls="p-pickup" aria-selected="false" tabindex="-1">Auto pick-up</button>
+      <button role="tab" id="t-map" aria-controls="p-map" aria-selected="false" tabindex="-1">Big map</button>
+      <button role="tab" id="t-distance" aria-controls="p-distance" aria-selected="false" tabindex="-1">Distance</button>
+      <button role="tab" id="t-topbar" aria-controls="p-topbar" aria-selected="false" tabindex="-1">Top bar</button>
+      <button role="tab" id="t-looks" aria-controls="p-looks" aria-selected="false" tabindex="-1">Looks</button>
+    </div>
+
+    <div class="panels">
+      <article class="panel" role="tabpanel" id="p-recoil" aria-labelledby="t-recoil">
+        <div class="say">
+          <h3>A pull for each kind of gun</h3>
+          <p>Assault rifles, SMGs, LMGs, DMRs and pistols each have their own curve. Drag it, or use three sliders: strength, first shot and sideways.</p>
+          <p>Not sure what to set? Spray at a wall in Training Mode, and KJ works out the pull for you.</p>
+        </div>
+        <a class="shot" href="img/recoil.png"><img src="img/recoil.png" width="1280" height="800" alt="KJ's Guns page: five kinds of gun, the pull curve of the assault rifles and three sliders"></a>
+      </article>
+
+      <article class="panel" role="tabpanel" id="p-zoom" aria-labelledby="t-zoom">
+        <div class="say">
+          <h3>Up to 12x more, inside your scope</h3>
+          <p>A round lens enlarges the middle of your scope. Use a key, scroll past your scope's maximum, or let it come by itself when you aim.</p>
+          <p>It enlarges PUBG's own picture and can't add detail, so it gets softer the further in you go.</p>
+        </div>
+        <a class="shot" href="img/zoom.png"><img loading="lazy" src="img/zoom.png" width="1280" height="800" alt="The scope zoom's settings: zoom by itself, the mouse wheel, the keys and how much each press adds"></a>
+      </article>
+
+      <article class="panel" role="tabpanel" id="p-pickup" aria-labelledby="t-pickup">
+        <div class="say">
+          <h3>Open your inventory and it fills</h3>
+          <p>KJ takes what you ticked from the ground: healing, ammo, grenades and attachments. Choose from 164 items, or start with a ready-made set.</p>
+          <p>Set limits, such as 4 energy drinks and 4 painkillers. It stops when your backpack is full. PUBG has to be in English.</p>
+        </div>
+        <a class="shot" href="img/pickup.png"><img loading="lazy" src="img/pickup.png" width="1280" height="800" alt="Auto pick-up's settings: a ready-made set, how it picks up, how fast and what goes first"></a>
+      </article>
+
+      <article class="panel" role="tabpanel" id="p-map" aria-labelledby="t-map">
+        <div class="say">
+          <h3>Cars, boats and secret rooms on the map</h3>
+          <p>Press a key on PUBG's big map and the marks appear. They stay in place while you drag and zoom, and you can add your own.</p>
+          <p>These are fixed places on the map. KJ doesn't find, mark or aim at other players.</p>
+        </div>
+        <a class="shot" href="img/map.jpg"><img loading="lazy" src="img/map.jpg" width="1280" height="800" alt="The big map's settings: the key, and the marks for cars, boats, gliders, secret rooms, bear caves, labs and tunnels"></a>
+      </article>
+
+      <article class="panel" role="tabpanel" id="p-distance" aria-labelledby="t-distance">
+        <div class="say">
+          <h3>Two clicks for the metres</h3>
+          <p>Hold Left Alt on the big map and right-click two points. KJ shows the distance between them and the mortar setting for it.</p>
+          <p>Type how much higher or lower the target is, and the mortar setting takes it into account.</p>
+        </div>
+        <a class="shot" href="img/distance.png"><img loading="lazy" src="img/distance.png" width="1280" height="800" alt="Distance and mortar: the last distance, the height difference and the path of a mortar shell"></a>
+      </article>
+
+      <article class="panel" role="tabpanel" id="p-topbar" aria-labelledby="t-topbar">
+        <div class="say">
+          <h3>Your gun and stance at a glance</h3>
+          <p>A small bar at the top of the screen shows whether KJ is on, which gun it pulls for, your stance and the fire mode.</p>
+          <p>Your clicks go through it, and you choose where it stands and how big it is.</p>
+        </div>
+        <a class="shot" href="img/topbar.png"><img loading="lazy" src="img/topbar.png" width="1280" height="800" alt="The top bar's settings: what it looks like, where it stands and its size"></a>
+      </article>
+
+      <article class="panel" role="tabpanel" id="p-looks" aria-labelledby="t-looks">
+        <div class="say">
+          <h3>Make it look like yours</h3>
+          <p>Pick a ready-made look for the top bar, or drag its parts where you want them. The window has themes too, and you can make your own.</p>
+        </div>
+        <a class="shot" href="img/looks.png"><img loading="lazy" src="img/looks.png" width="1280" height="800" alt="Looks and designer: three ready-made looks and a designer for the top bar's parts"></a>
+      </article>
+    </div>
+  </div>
+  <p class="also">Also in there: a minimap with marks, rapid fire, quick ammo, a blackout around your scope, a zone timer, and sound bars that never show where a sound comes from.</p>
+</section>
+
+<section class="clips" id="clips">
+  <h2>Clips</h2>
+  <div class="reel">
+    <figure>
+      <video controls muted playsinline preload="none" poster="clips/bg-recoil.jpg" src="clips/bg-recoil.mp4"></video>
+      <figcaption><strong>A full spray through a scope.</strong> Training Mode, with KJ pulling down.</figcaption>
+    </figure>
+    <figure>
+      <video controls muted playsinline preload="none" poster="clips/bg-zoom.jpg" src="clips/bg-zoom.mp4"></video>
+      <figcaption><strong>The scope zoom.</strong> Training Mode, recorded with an older version of the lens.</figcaption>
+    </figure>
+    <figure>
+      <video controls muted playsinline preload="none" poster="img/home.png" src="clips/tour.mp4"></video>
+      <figcaption><strong>A tour of the app.</strong> Recorded with an older window, so some pages look different now.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="download" id="download">
+  <h2>Download</h2>
+  <p class="risk"><strong>Know the risk first.</strong> Tools like KJ are against PUBG's rules, and using one can get your account banned. You use it at your own risk.</p>
+  <div class="files">
+    <article class="file new">
+      <h3 data-new="title">KJ Version 1.4</h3>
+      <p>The newest, with everything on this page. It is a test version: the scope zoom's new options and the faster pick-up haven't been confirmed in matches yet.</p>
+      <div class="news">
+        <p>What changed</p>
+        <ul data-new="news">
+          <li>KJ looks for newer versions on its own GitHub page. When one is out, Home shows Update.</li>
+        </ul>
+      </div>
+      <a class="btn go" data-new="link" href="https://github.com/kushjivani1/KJ/releases/download/v6.2-beta.34/KJ-Version-1.4.exe">Download <span data-new="size">51.5 MB</span></a>
+      <p class="sum"><span data-new="date">23 Dec 2026</span>. SHA-256 <code data-new="sum">5b5902517643aa5503220747c35a0aed136654f9db4d8695f929925671559645</code></p>
+    </article>
+    <article class="file">
+      <h3>KJ 6.1.1</h3>
+      <p>The stable one: recoil, top bar, big map, distance and sound bars. It has no scope zoom and no auto pick-up, and its window is the older one.</p>
+      <a class="btn" href="https://github.com/kushjivani1/KJ/raw/main/KJ-6.1.1.exe">Download <span>49.5 MB</span></a>
+      <p class="sum">17 Dec 2026. SHA-256 <code>dabcb0d003d1907d8f73398bb80d4b4be1485d686b0c9519f2f7f58a8a51bd1c</code></p>
+    </article>
+  </div>
+  <ol class="steps">
+    <li><strong>Start the file.</strong> There is nothing to install. An older KJ closes by itself and your settings stay.</li>
+    <li><strong>Paste your key.</strong> It looks like <code>KJ-XXXX-XXXX-XXXX-XXXX</code> and works on one PC.</li>
+    <li><strong>Follow the short setup.</strong> KJ reads your sensitivity from PUBG's own settings file and asks for your keys.</li>
+    <li><strong>Stay up to date.</strong> When a newer version is out, KJ shows an Update button on its first page. Press it and KJ does the rest.</li>
+  </ol>
+  <details class="older">
+    <summary>Older versions</summary>
+    <p>Need one of these? Ask on Discord.</p>
+    <ul data-new="older">
+      <li>KJ Version 1.3 <span>23 Dec 2026</span></li>
+      <li>KJ Version 1.2 <span>23 Dec 2026</span></li>
+      <li>KJ Version 1.1 <span>22 Dec 2026</span></li>
+      <li>KJ Version 1 <span>22 Dec 2026</span></li>
+      <li>KJ 6.2 beta 1 to 29 <span>11 to 22 Dec 2026</span></li>
+      <li>KJ 6.1 <span>10 Dec 2026</span></li>
+      <li>KJmouse 6.0 <span>10 Dec 2026</span></li>
+      <li>KJ 5.3 and 5.4 <span>10 Dec 2026</span></li>
+      <li>MousePull 5.0 to 5.2 <span>10 Dec 2026</span></li>
+    </ul>
+  </details>
+</section>
+
+<section class="help" id="help">
+  <div>
+    <h2>What KJ touches</h2>
+    <ul class="touch">
+      <li><strong>The screen.</strong> KJ looks at the picture on your screen. It doesn't read or change the game's memory.</li>
+      <li><strong>Your mouse and keys.</strong> It moves the mouse for the pull, and clicks or types only for the helpers you switch on.</li>
+      <li><strong>The internet.</strong> KJ checks your key once. Version 1.4 and later also look on KJ's GitHub page for a newer version. It sends nothing about your game.</li>
+    </ul>
+  </div>
+  <div>
+    <h2>If something goes wrong</h2>
+    <details>
+      <summary>Windows says it doesn't know the publisher</summary>
+      <p>KJ isn't signed with a publisher's certificate, so Windows can warn about it. Compare the file's SHA-256 with the one above before you go on.</p>
+    </details>
+    <details>
+      <summary>"This key is already used on another PC."</summary>
+      <p>A key works on one PC. Message kj4402 on Discord.</p>
+    </details>
+    <details>
+      <summary>"Couldn't reach KJ's licence server."</summary>
+      <p>Check your internet and try again. If it still fails, send the machine code from the licence window to kj4402 on Discord to get an offline key.</p>
+    </details>
+    <details>
+      <summary>There are no marks on the map</summary>
+      <p>Set PUBG to borderless or windowed. Then open the big map and press the key shown on KJ's Map page.</p>
+    </details>
+    <details>
+      <summary>Updating from inside KJ doesn't work</summary>
+      <p>Version 1.3 and older look in a place that is closed. Download the newest version from this page once. After that, KJ finds newer ones by itself.</p>
+    </details>
+  </div>
+</section>
+
+<section class="key" id="key">
+  <h2>Get a key</h2>
+  <p>Message or call KJ. One key works on one PC.</p>
+  <dl>
+    <div><dt>Discord</dt><dd><span class="big">kj4402</span> <button class="btn" type="button" data-copy="kj4402">Copy name</button></dd></div>
+    <div><dt>Phone</dt><dd><a class="big" href="tel:9321380065">93213 80065</a></dd></div>
+  </dl>
+</section>
+
+</main>
+
+<footer>
+  <p>Made by KJ. Not affiliated with KRAFTON or PUBG: BATTLEGROUNDS.</p>
+  <p><a href="#top">Back to the top</a></p>
+</footer>
+
+<dialog class="zoomed" aria-label="Picture"><button class="btn" type="button">Close</button><img alt=""></dialog>
+<p class="toast" role="status" aria-live="polite"></p>
+
+<script src="site.js"></script>
+</body>
+</html>
