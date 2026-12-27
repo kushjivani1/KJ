@@ -113,6 +113,7 @@ section { padding-inline: var(--side); }
 @media (hover: hover) { .clip .play:not(.paused) { opacity: 0; } .clip:hover .play, .clip .play:focus-visible { opacity: 1; } }
 
 .marks { display: flex; flex-wrap: wrap; gap: 14px 34px; margin: 28px 0 0; padding: 0; list-style: none; font-size: 16px; font-weight: 600; }
+.marks ~ .more { margin: 26px 0 6px; max-width: 46em; }
 .marks li { display: flex; align-items: center; gap: 11px; }
 .marks li::before { content: ""; width: 32px; height: 32px; background: url(img/marks.webp) 0 0 / 160px 32px; }
 .marks li:nth-child(2)::before { background-position-x: -32px; }
