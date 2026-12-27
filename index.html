@@ -8,6 +8,10 @@
 <!-- Only people with the link should find this page: search engines are asked not to list it. -->
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="referrer" content="no-referrer">
+<meta property="og:title" content="KJ for PUBG">
+<meta property="og:description" content="Holds your spray down, marks your map and fills your backpack.">
+<meta property="og:image" content="https://kushjivani1.github.io/KJ/img/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#030303">
 <link rel="icon" href="img/kj-icon-64.png">
@@ -20,139 +24,184 @@
 <a class="skip" href="#main">Skip to content</a>
 <!-- The version written here is what people see when GitHub doesn't answer or JavaScript is off. stamp.py fills it in from the two files. -->
 
-<main id="main">
-
-<section class="hero" id="top">
-  <div class="show">
-  <div class="film" role="img" aria-label="KJ's window in black and white glass: Home with an M416, switches being turned on, the Guns page and the map">
-    <video autoplay muted loop playsinline preload="auto" poster="clips/hero-start.jpg" aria-hidden="true" tabindex="-1">
-      <source src="clips/hero-phone.mp4" type="video/mp4" media="(max-width: 760px)">
-      <source src="clips/hero.mp4" type="video/mp4">
-    </video>
-  </div>
-  </div>
-  <div class="strip">
-    <h1><img src="img/kj-glass.webp" alt="KJ" width="480" height="290"></h1>
-    <div class="what">
-      <p class="lead">Holds your spray down, marks your map and fills your backpack.</p>
-      <p class="fine">For PUBG on Windows 10 and 11. One file, nothing to install.</p>
-    </div>
-    <div class="get">
-      <p class="buttons">
-        <a class="btn solid" data-new="link" href="https://github.com/kushjivani1/KJ/releases/download/v6.2-beta.37/KJ-Version-1.7.exe">Download KJ <span data-new="number">1.7</span></a>
-        <a class="btn glass" data-rust="link part" href="https://github.com/kushjivani1/KJ/releases/download/v6.2-beta.37/KJ-Version-1.7-Rust.exe">KJ <span data-new="number">1.7</span> Rust</a>
-      </p>
-      <p class="fine" data-rust="part">Both do the same. Rust reads the screen with less work for your PC.</p>
-    </div>
-  </div>
-</section>
-
-<header class="bar glass">
+<header class="bar glass" data-shine>
   <a class="mark" href="#top" aria-label="KJ, back to the top">KJ</a>
   <nav aria-label="Sections">
-    <a href="#does">What it does</a>
-    <a href="#new">What's new</a>
+    <a href="#spray">Spray</a>
+    <a href="#does">Features</a>
+    <a href="#new">New</a>
     <a href="#help">Help</a>
     <a href="#contact">Contact</a>
   </nav>
   <a class="btn solid small" href="#download">Download</a>
 </header>
 
-<div id="does">
+<main id="main">
 
-<section class="part" id="guns">
-  <div class="head">
-    <h2>Guns</h2>
-    <p>Every gun has its own pull: swipe to it, pick its sight and drag the line.</p>
+<section class="hero" id="top">
+  <h1 class="unseen">KJ</h1>
+  <div class="poster" role="img" aria-label="The letters KJ in clear glass in front of an M416"><canvas></canvas><noscript><img class="still" src="img/hero.webp" alt=""></noscript></div>
+  <div class="strip">
+    <div class="what">
+      <p class="lead">Holds your spray down, marks your map and fills your backpack.</p>
+      <p class="fine">For PUBG on Windows 10 and 11. One file, nothing to install.</p>
+    </div>
+    <div class="get">
+      <p class="buttons">
+        <a class="btn solid" data-new="link" href="https://github.com/kushjivani1/KJ/releases/download/v6.2-beta.38/KJ-Version-1.8.exe">Download KJ <span data-new="number">1.8</span></a>
+        <a class="btn glass" data-rust="link part" href="https://github.com/kushjivani1/KJ/releases/download/v6.2-beta.38/KJ-Version-1.8-Rust.exe">KJ <span data-new="number">1.8</span> Rust</a>
+      </p>
+      <p class="fine">Get a key: <a class="tel" href="tel:+919321380065">+91 93213 80065</a></p>
+    </div>
   </div>
-  <figure class="clip glass" data-shine>
-    <video controls muted loop playsinline preload="none" width="1280" height="800" poster="clips/guns.jpg" src="clips/guns.mp4" aria-label="The Guns page: a sight is picked for the M416, the line of the pull is dragged, a test spray runs and other guns slide in"></video>
+</section>
+
+<section class="spray" id="spray">
+  <div class="head">
+    <h2>One magazine, with&nbsp;and without&nbsp;KJ</h2>
+    <p>The same gun, the same wall, only aim and fire held. Without KJ the gun climbs off the target.</p>
+  </div>
+  <figure class="race glass" data-shine>
+    <div class="pic">
+      <video controls muted loop playsinline preload="none" width="1600" height="900" poster="clips/spray.jpg" src="clips/spray.mp4" aria-label="Two sprays beside each other. Left, KJ off: the gun climbs into the sky. Right, KJ on: it stays on the wall"></video>
+      <p class="side off"><span>KJ off</span><b data-climb="off">83%</b></p>
+      <p class="side on"><span>KJ on</span><b data-climb="on">4%</b></p>
+    </div>
+    <svg class="chart" viewBox="0 0 1000 300" preserveAspectRatio="none" role="img" aria-label="How far the gun climbs over the magazine: 83 percent of the screen's height without KJ, 4 percent with it">
+      <clipPath id="so-far"><rect width="1000" height="300"/></clipPath>
+      <path class="floor" d="M0 286H1000"/>
+      <g clip-path="url(#so-far)"><polyline class="off" points="105.9,286.0 117.6,284.3 129.4,284.6 141.2,281.6 152.9,277.7 164.7,276.3 176.5,272.7 188.2,271.0 200.0,266.8 211.8,266.3 223.5,262.7 235.3,257.1 247.1,254.6 258.8,251.8 270.6,247.9 282.4,243.5 294.1,240.4 305.9,235.2 317.6,230.7 329.4,227.4 341.2,223.8 352.9,220.7 364.7,215.7 376.5,214.1 388.2,210.2 400.0,206.6 411.8,203.2 423.5,198.2 435.3,195.7 447.1,190.7 458.8,186.3 470.6,184.1 482.4,180.2 494.1,176.6 505.9,171.0 517.6,165.2 529.4,163.2 541.2,159.9 552.9,156.3 564.7,149.6 576.5,146.8 588.2,141.6 600.0,136.0 611.8,132.7 623.5,128.2 635.3,124.6 647.1,120.4 658.8,117.4 670.6,113.2 682.4,110.7 694.1,106.8 705.9,101.3 717.6,97.7 729.4,94.1 741.2,90.4 752.9,87.1 764.7,81.6 776.5,76.8 788.2,72.9 800.0,67.4 811.8,64.6 823.5,61.6 835.3,57.4 847.1,50.4 858.8,45.4 870.6,42.7 882.4,40.2 894.1,36.0"/><polyline class="on" points="105.9,286.0 117.6,288.2 129.4,287.1 141.2,287.4 152.9,288.2 164.7,288.2 176.5,287.4 188.2,288.2 200.0,287.9 211.8,288.2 223.5,287.7 235.3,286.3 247.1,287.4 258.8,286.3 270.6,287.4 282.4,287.9 294.1,288.2 305.9,288.2 317.6,288.2 329.4,288.2 341.2,287.7 352.9,287.1 364.7,286.8 376.5,286.3 388.2,287.7 400.0,286.0 411.8,287.9 423.5,287.4 435.3,288.2 447.1,288.2 458.8,287.4 470.6,288.2 482.4,287.7 494.1,286.8 505.9,286.8 517.6,287.7 529.4,287.1 541.2,285.4 552.9,286.8 564.7,284.6 576.5,284.9 588.2,284.3 600.0,285.2 611.8,285.2 623.5,281.6 635.3,282.7 647.1,281.6 658.8,283.2 670.6,283.2 682.4,280.2 694.1,284.1 705.9,281.0 717.6,281.6 729.4,281.0 741.2,279.9 752.9,279.9 764.7,277.1 776.5,278.8 788.2,278.8 800.0,279.1 811.8,278.2 823.5,277.1 835.3,278.2 847.1,277.4 858.8,277.1 870.6,277.7 882.4,274.9 894.1,276.8"/></g>
+    </svg>
+    <figcaption class="fine">How far the gun climbs, as a part of the screen’s height. M416 with a red dot, 40 rounds, standing, in PUBG’s Training Mode at 1920 × 1080, with a gun KJ had already learned.</figcaption>
   </figure>
 </section>
 
-<section class="part" id="map">
-  <div class="head">
-    <h2>Map</h2>
-    <p>Cars, boats, gliders, secret rooms and vending machines, marked on PUBG's own maps.</p>
-  </div>
-  <figure class="clip glass" data-shine>
-    <video controls muted loop playsinline preload="none" width="1280" height="800" poster="clips/map.jpg" src="clips/map.mp4" aria-label="The Map page: marks are switched on, the map of Erangel is zoomed and dragged, then Miramar opens"></video>
+<section class="menu" id="menu">
+  <figure class="wide">
+    <video controls muted loop playsinline preload="none" width="1920" height="960" poster="clips/menu.jpg" aria-label="KJ's window in black and white glass: Home with an M416, the power button, the Guns page, the map and the inventory">
+      <source src="clips/menu-phone.mp4" type="video/mp4" media="(max-width: 760px)">
+      <source src="clips/menu.mp4" type="video/mp4">
+    </video>
   </figure>
-  <ul class="marks" aria-label="The marks">
-    <li>Cars</li><li>Boats</li><li>Gliders</li><li>Secret rooms</li><li>Vending</li>
+  <div class="head">
+    <h2>The menu</h2>
+    <p>Seven pages in clear glass, over your game with one key. The power button stops everything KJ does.</p>
+  </div>
+</section>
+
+<section class="stack" id="does" aria-label="Features">
+  <article class="card" id="yours" style="--i:0" data-shine>
+    <div class="say">
+      <h3>Your gun</h3>
+      <p>Open your inventory once. KJ reads the sight, muzzle, grip, magazine and stock, and shows your gun the way PUBG does.</p>
+    </div>
+    <figure class="clip">
+      <video controls muted loop playsinline preload="none" width="1600" height="1000" poster="clips/parts.jpg" src="clips/parts.mp4" aria-label="KJ’s Home page: an M416 gets a red dot, a compensator, a grip, a longer magazine and a stock, then other guns appear with theirs"></video>
+    </figure>
+  </article>
+  <article class="card" id="guns" style="--i:1" data-shine>
+    <div class="say">
+      <h3>44 guns</h3>
+      <p>Each has its own pull. Swipe to a gun, pick its sight, drag the line and fire a test spray.</p>
+    </div>
+    <figure class="clip">
+      <video controls muted loop playsinline preload="none" width="1600" height="1000" poster="clips/guns.jpg" src="clips/guns.mp4" aria-label="The Guns page: a sight is picked for the M416, the line of the pull is dragged, a test spray runs and other guns slide in"></video>
+    </figure>
+  </article>
+  <article class="card" id="map" style="--i:2" data-shine>
+    <div class="say">
+      <h3>Map</h3>
+      <p>Cars, boats, gliders, secret rooms and vending machines, marked on PUBG’s own maps.</p>
+      <ul class="marks" aria-label="The marks"><li>Cars</li><li>Boats</li><li>Gliders</li><li>Secret rooms</li><li>Vending</li></ul>
+      <p class="fine"><b>Only permanent spots</b> keeps the cars, boats and gliders that are there in every match. All marks are fixed places on the map: KJ doesn’t find, mark or aim at other players.</p>
+    </div>
+    <figure class="clip">
+      <video controls muted loop playsinline preload="none" width="1600" height="1000" poster="clips/map.jpg" src="clips/map.mp4" aria-label="The Map page: the map of Erangel is zoomed and dragged, then Miramar opens"></video>
+    </figure>
+  </article>
+  <article class="card" id="inventory" style="--i:3" data-shine>
+    <div class="say">
+      <h3>Inventory</h3>
+      <p>Click what you want. When you open your inventory in the game, KJ picks it up.</p>
+      <p class="fine">PUBG has to be in English.</p>
+    </div>
+    <figure class="clip">
+      <video controls muted loop playsinline preload="none" width="1600" height="1000" poster="clips/inventory.jpg" src="clips/inventory.mp4" aria-label="The Inventory page: auto pick-up is switched on, a ready-made set is chosen and items are clicked on and off"></video>
+    </figure>
+  </article>
+  <article class="card" id="learning" style="--i:4" data-shine>
+    <div class="say">
+      <h3>Learning</h3>
+      <p>KJ sees how your gun climbs while you spray, and changes its pull a little each time.</p>
+    </div>
+    <figure class="clip">
+      <video controls muted loop playsinline preload="none" width="1280" height="720" poster="clips/learning.jpg" src="clips/learning.mp4" aria-label="Two sprays beside each other in Training Mode: before, the gun climbs up the wall; after a few sprays it stays on the spot"></video>
+    </figure>
+  </article>
+  <article class="card" id="zoom" style="--i:5" data-shine>
+    <div class="say">
+      <h3>Scope zoom</h3>
+      <p>A round lens makes the middle of your scope larger, with a key or the mouse wheel.</p>
+    </div>
+    <figure class="clip">
+      <video controls muted loop playsinline preload="none" width="1280" height="720" poster="clips/zoom.jpg" src="clips/zoom.mp4" aria-label="Training Mode: a round lens opens over the sight and makes its middle larger"></video>
+    </figure>
+  </article>
+</section>
+
+<section class="more" aria-labelledby="more">
+  <h2 id="more">Also in KJ</h2>
+  <ul>
+    <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.914 4a1.5 1.5 0 0 0-2.474-1.561l-9 9A1.5 1.5 0 0 0 5.5 14h4.002a.5.5 0 0 1 .471.666L8.086 20a1.5 1.5 0 0 0 2.475 1.56l9-9A1.5 1.5 0 0 0 18.5 10h-3.997a.5.5 0 0 1-.472-.667z"/></svg><div><h3>Rapid fire</h3><p>Hold aim and fire, and KJ clicks for you at the speed you set.</p></div></li>
+    <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="1"/><circle cx="12" cy="12" r="10"/></svg><div><h3>Single shots and bursts</h3><p>KJ reads the fire mode from the screen and pulls bullet by bullet.</p></div></li>
+    <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5"/><path d="M8 3H3v5"/><path d="M12 22v-8.3a4 4 0 0 0-1.172-2.872L3 3"/><path d="m15 9 6-6"/></svg><div><h3>My two guns</h3><p>Each gun keeps its own strength, stance, sight and attachments.</p></div></li>
+    <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/></svg><div><h3>Loadouts</h3><p>Up to six sets of two guns, each on its own key.</p></div></li>
+    <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.07 4.93A10 10 0 0 0 6.99 3.34"/><path d="M4 6h.01"/><path d="M2.29 9.62a10 10 0 1 0 19.02-1.27"/><path d="M16.24 7.76a6 6 0 1 0-8.01 8.91"/><path d="M12 18h.01"/><path d="M17.99 11.66a6 6 0 0 1-2.22 5.01"/><circle cx="12" cy="12" r="2"/><path d="m13.41 10.59 5.66-5.66"/></svg><div><h3>Minimap</h3><p>The same marks on the small map, and on the bigger one after N.</p></div></li>
+    <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z"/><path d="m14.5 12.5 2-2"/><path d="m11.5 9.5 2-2"/><path d="m8.5 6.5 2-2"/><path d="m17.5 15.5 2-2"/></svg><div><h3>Distance and mortar</h3><p>Click two points on the map: the metres between them, and what to set on the mortar.</p></div></li>
+    <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5h8.5a1 1 0 0 1 0 7h-11a1 1 0 0 0 0 7H15"/><circle cx="18" cy="19" r="3"/><circle cx="6" cy="5" r="3"/></svg><div><h3>Way there</h3><p>Pick a spot. KJ draws the way by road, and the direct way.</p></div></li>
+    <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2"/></svg><div><h3>Where to jump</h3><p>Click the plane’s line and your spot. KJ says when to jump.</p></div></li>
+    <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/></svg><div><h3>Top bar</h3><p>Your gun, your sight and your stance, in dark glass at the top of the game.</p></div></li>
+    <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/></svg><div><h3>Voice</h3><p>Says your gun and sight out loud after you open the inventory.</p></div></li>
+    <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="13" r="9"/><path d="M14.35 4.65 16.3 2.7a2.41 2.41 0 0 1 3.4 0l1.6 1.6a2.4 2.4 0 0 1 0 3.4l-1.95 1.95"/><path d="m22 2-1.5 1.5"/></svg><div><h3>Grenade in hand</h3><p>KJ holds still until you take a gun again.</p></div></li>
+    <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7"/><path d="M7 3v4a1 1 0 0 0 1 1h7"/></svg><div><h3>My setups</h3><p>Every setting under a name. One click changes all of them.</p></div></li>
   </ul>
-  <p class="more">Too many marks? <b>Only permanent spots</b> keeps the cars, boats and gliders that are there in every match.</p>
-  <p class="fine">These are fixed places on the map. KJ doesn't find, mark or aim at other players.</p>
 </section>
-
-<section class="part beside" id="inventory">
-  <div class="head">
-    <h2>Inventory</h2>
-    <p>Click what you want. When you open your inventory in the game, KJ picks it up.</p>
-    <p class="fine">PUBG has to be in English.</p>
-  </div>
-  <figure class="clip glass" data-shine>
-    <video controls muted loop playsinline preload="none" width="1280" height="800" poster="clips/inventory.jpg" src="clips/inventory.mp4" aria-label="The Inventory page: auto pick-up is switched on, a ready-made set is chosen and items are clicked on and off"></video>
-  </figure>
-</section>
-
-<div class="pair">
-<section class="part" id="learning">
-  <figure class="clip glass" data-shine>
-    <video controls muted loop playsinline preload="none" width="1280" height="720" poster="clips/learning.jpg" src="clips/learning.mp4" aria-label="Two sprays beside each other in Training Mode: before, the gun climbs up the wall; after a few sprays it stays on the spot"></video>
-  </figure>
-  <div class="head">
-    <h2>Learning</h2>
-    <p>KJ sees how your gun climbs while you spray, and changes its pull a little each time.</p>
-  </div>
-</section>
-
-<section class="part" id="zoom">
-  <figure class="clip glass" data-shine>
-    <video controls muted loop playsinline preload="none" width="1280" height="720" poster="clips/zoom.jpg" src="clips/zoom.mp4" aria-label="Training Mode: a round lens opens over the sight and makes its middle larger"></video>
-  </figure>
-  <div class="head">
-    <h2>Scope zoom</h2>
-    <p>A round lens makes the middle of your scope larger, with a key or the mouse wheel.</p>
-  </div>
-</section>
-</div>
-
-</div>
 
 <section class="new" id="new">
-  <h2>New in <span data-new="number">1.7</span></h2>
-  <ul data-new="news" data-for="1.7">
-    <li>A new window in black and white glass, with everything in one bar at the bottom.</li>
-    <li>Swipe through all the guns, click their sights and grips, and drag the line of the pull.</li>
-    <li>A large, sharp map of every place, with simple marks that grow when you zoom in.</li>
-    <li>One switch shows only the cars, boats and gliders that are there in every match.</li>
-    <li>Choose what KJ picks up by clicking on pictures.</li>
-    <li>The power button on Home stops everything KJ does.</li>
-    <li>There is a second file, KJ 1.7 Rust. It does the same with less work for your PC.</li>
+  <h2>New in <span data-new="number">1.8</span></h2>
+  <ul data-new="news" data-for="1.8">
+    <li>Your attachments are on your gun in KJ, in the same place as in your inventory.</li>
+    <li>Each part has its own box beside the gun. Click it to change the part.</li>
+    <li>Everything KJ can do fits in two tidy rows on Home.</li>
+    <li>Quick ammo, Blackout and the zone timer are gone.</li>
   </ul>
 </section>
 
 <section class="download" id="download">
   <h2>Download</h2>
-  <div class="stage">
-    <img class="gun" src="img/gun.webp" alt="" width="1920" height="580" loading="lazy">
-    <div class="panel glass" data-shine>
-      <article>
-        <h3>KJ <span data-new="number">1.7</span></h3>
-        <p>Start with this one.</p>
-        <a class="btn solid" data-new="link" href="https://github.com/kushjivani1/KJ/releases/download/v6.2-beta.37/KJ-Version-1.7.exe">Download KJ <span data-new="number">1.7</span></a>
-        <p class="fine facts"><span data-new="size">85.3 MB</span><span data-new="date">27 Dec 2026</span></p>
-        <details class="sum"><summary>Check the file (SHA-256)</summary><code data-new="sum">548eeb43b6161ff7979c24041fb86a775b086590f76d7afcb0c78a66a7849e10</code></details>
-      </article>
-      <article data-rust="part">
-        <h3>KJ <span data-new="number">1.7</span> Rust</h3>
-        <p>The same KJ, lighter on your PC.</p>
-        <a class="btn glass" data-rust="link" href="https://github.com/kushjivani1/KJ/releases/download/v6.2-beta.37/KJ-Version-1.7-Rust.exe">Download KJ <span data-new="number">1.7</span> Rust</a>
-        <p class="fine facts"><span data-rust="size">85.4 MB</span><span data-rust="date">27 Dec 2026</span></p>
-        <details class="sum"><summary>Check the file (SHA-256)</summary><code data-rust="sum">9f15eddd0cd61dba1de388ad4d0cdf6556b74f31dee91cdcaf02214c92fd9ffd</code></details>
-      </article>
-    </div>
+  <div class="panels">
+    <article class="panel glass" data-shine>
+      <h3>KJ <span data-new="number">1.8</span></h3>
+      <p>Start with this one.</p>
+      <a class="btn solid" data-new="link" href="https://github.com/kushjivani1/KJ/releases/download/v6.2-beta.38/KJ-Version-1.8.exe">Download KJ <span data-new="number">1.8</span></a>
+      <dl>
+        <div><dt>Runs on</dt><dd>Windows 10 and 11</dd></div>
+        <div><dt>Size</dt><dd data-new="size">86.0 MB</dd></div>
+        <div><dt>Date</dt><dd data-new="date">28 Dec 2026</dd></div>
+      </dl>
+      <details class="sum"><summary>Check the file (SHA-256)</summary><code data-new="sum">510794c77b2313f786dc8bc99dc6701dffd9dfd42e8bfefa4fa2b201831d2f8a</code></details>
+    </article>
+    <article class="panel glass" data-rust="part" data-shine>
+      <h3>KJ <span data-new="number">1.8</span> Rust</h3>
+      <p>The same KJ, lighter on your PC.</p>
+      <a class="btn glass" data-rust="link" href="https://github.com/kushjivani1/KJ/releases/download/v6.2-beta.38/KJ-Version-1.8-Rust.exe">Download KJ <span data-new="number">1.8</span> Rust</a>
+      <dl>
+        <div><dt>Runs on</dt><dd>Windows 10 and 11</dd></div>
+        <div><dt>Size</dt><dd data-rust="size">86.1 MB</dd></div>
+        <div><dt>Date</dt><dd data-rust="date">28 Dec 2026</dd></div>
+      </dl>
+      <details class="sum"><summary>Check the file (SHA-256)</summary><code data-rust="sum">1fad7c876cfcbf070764193750d4e379da7b93f04acc81fcb1a81a43c46ca5b3</code></details>
+    </article>
   </div>
 
   <div class="less" data-rust="part">
@@ -170,13 +219,14 @@
   <ol class="steps">
     <li><h3>Start the file</h3><p>There is nothing to install. An older KJ closes by itself and your settings stay.</p></li>
     <li><h3>Paste your key</h3><p>It looks like <code>KJ-XXXX-XXXX-XXXX-XXXX</code> and works on one PC. <a href="#contact">Get a key</a></p></li>
-    <li><h3>Follow the short setup</h3><p>KJ reads your sensitivity from PUBG's own settings file and asks for your keys.</p></li>
+    <li><h3>Follow the short setup</h3><p>KJ reads your sensitivity from PUBG’s own settings file and asks for your keys.</p></li>
     <li><h3>Stay up to date</h3><p>When a newer version is out, KJ tells you. Press Update and it does the rest.</p></li>
   </ol>
 
   <details class="older">
     <summary>Older versions</summary>
     <ul data-new="older">
+      <li data-v="1.7"><div><a href="https://github.com/kushjivani1/KJ/releases/download/v6.2-beta.37/KJ-Version-1.7.exe">KJ Version 1.7</a> <a href="https://github.com/kushjivani1/KJ/releases/download/v6.2-beta.37/KJ-Version-1.7-Rust.exe">Rust</a></div> <span>27 Dec 2026</span></li>
       <li data-v="1.5"><a href="https://github.com/kushjivani1/KJ/releases/download/v6.2-beta.36/KJ-Version-1.5.exe">KJ Version 1.5</a> <span>27 Dec 2026</span></li>
       <li data-v="1.4"><a href="https://github.com/kushjivani1/KJ/releases/download/v6.2-beta.34/KJ-Version-1.4.exe">KJ Version 1.4</a> <span>23 Dec 2026</span></li>
       <li><a href="https://github.com/kushjivani1/KJ/raw/main/KJ-6.1.1.exe">KJ 6.1.1</a> <span>17 Dec 2026</span>
@@ -192,7 +242,7 @@
     <div>
       <h3>What KJ touches</h3>
       <dl class="touch">
-        <div><dt>The screen</dt><dd>KJ looks at the picture on your screen. It doesn't read or change the game's memory.</dd></div>
+        <div><dt>The screen</dt><dd>KJ looks at the picture on your screen. It doesn’t read or change the game’s memory.</dd></div>
         <div><dt>Your mouse and keys</dt><dd>It moves the mouse for the pull, and clicks or types only for the helpers you switch on.</dd></div>
         <div><dt>The internet</dt><dd>KJ checks your key, and looks on its GitHub page for a newer version. It sends nothing about your game.</dd></div>
       </dl>
@@ -200,40 +250,41 @@
     <div>
       <h3>If something goes wrong</h3>
       <details>
-        <summary>Windows says it doesn't know the publisher</summary>
-        <p>KJ isn't signed with a publisher's certificate, so Windows asks before it opens it. Compare the file's SHA-256 with the one above before you go on.</p>
+        <summary>Windows says it doesn’t know the publisher</summary>
+        <p>KJ isn’t signed with a publisher’s certificate, so Windows asks before it opens it. Compare the file’s SHA-256 with the one above before you go on.</p>
       </details>
       <details>
         <summary>"This key is already used on another PC."</summary>
         <p>A key works on one PC. Message kj4402 on Discord.</p>
       </details>
       <details>
-        <summary>"Couldn't reach KJ's licence server."</summary>
+        <summary>"Couldn’t reach KJ’s licence server."</summary>
         <p>Check your internet and try again. If it still fails, send the machine code from the licence window to kj4402 on Discord to get an offline key.</p>
       </details>
       <details>
         <summary>There are no marks on the map</summary>
-        <p>Set PUBG to borderless or windowed. Then open the big map and press the key shown on KJ's Map page.</p>
+        <p>Set PUBG to borderless or windowed. Then open the big map and press the key shown on KJ’s Map page.</p>
       </details>
       <details>
-        <summary>Updating from inside KJ doesn't work</summary>
+        <summary>Updating from inside KJ doesn’t work</summary>
         <p>Version 1.3 and older look in a place that is closed. Download the newest version from this page once. After that, KJ finds newer ones by itself.</p>
       </details>
       <details>
         <summary>Does PUBG allow KJ?</summary>
-        <p>No. PUBG's rules don't allow tools like it, and an account can be banned for using one.</p>
+        <p>No. PUBG’s rules don’t allow tools like it, and an account can be banned for using one.</p>
       </details>
     </div>
   </div>
 </section>
 
 <section class="contact" id="contact">
-  <h2>Contact</h2>
-  <p class="lead">Message or call KJ to get a key. One key works on one PC.</p>
-  <dl>
-    <div><dt>Discord</dt><dd><span class="big">kj4402</span> <button class="btn glass small" type="button" data-copy="kj4402" hidden>Copy name</button></dd></div>
-    <div><dt>Phone</dt><dd><a class="big" href="tel:9321380065">93213 80065</a></dd></div>
-  </dl>
+  <h2>Get your key</h2>
+  <p class="lead">Call or message KJ. One key works on one PC.</p>
+  <a class="number" href="tel:+919321380065" aria-label="Call +91 93213 80065">+91 93213 80065</a>
+  <div class="ways">
+    <p class="buttons"><a class="btn ink" href="tel:+919321380065">Call</a> <button class="btn line" type="button" data-copy="+91 93213 80065" hidden>Copy number</button></p>
+    <p class="discord"><span>Discord</span> <b>kj4402</b> <button class="btn line small" type="button" data-copy="kj4402" hidden>Copy name</button></p>
+  </div>
 </section>
 
 </main>
@@ -244,6 +295,7 @@
 </footer>
 
 <p class="toast glass" role="status" aria-live="polite"></p>
+<script src="glass.js"></script>
 <script src="site.js"></script>
 </body>
 </html>

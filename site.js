@@ -39,7 +39,7 @@ var RELEASES = "https://api.github.com/repositories/1508986276/releases?per_page
   /* The points under "What changed" in a version's notes, as plain words. */
   function points(notes) {
     var part = notes.replace(/\r/g, "").split(/^##\s*What changed\s*$/im)[1];
-    return !part ? [] : part.split(/^##/m)[0].split("\n").filter(function (l) { return /^[-*] /.test(l); }).slice(0, 8).map(function (l) {
+    return !part ? [] : part.split(/^##/m)[0].replace(/\n[ \t]+(?=[^\s*-])/g, " ").split("\n").filter(function (l) { return /^[-*] /.test(l); }).slice(0, 8).map(function (l) {
       return l.slice(2).replace(/\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/[*`]/g, "").trim();
     });
   }
@@ -89,12 +89,12 @@ var RELEASES = "https://api.github.com/repositories/1508986276/releases?per_page
   var PLAY = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 3.2v13.6c0 .6.7 1 1.2.7l10.6-6.8c.5-.3.5-1 0-1.4L6.7 2.5c-.5-.3-1.2.1-1.2.7z"/></svg>';
   var STOP = '<svg viewBox="0 0 20 20" aria-hidden="true"><rect x="4.5" y="3" width="4" height="14" rx="1.2"/><rect x="11.5" y="3" width="4" height="14" rx="1.2"/></svg>';
   $$("video").forEach(function (v) {
-    var hero = !!v.closest(".film"), box = hero ? $(".show") : v.parentNode, b = document.createElement("button"), stopped = calm.matches || thrifty, seen = false;
+    var box = v.parentNode, b = document.createElement("button"), stopped = calm.matches || thrifty, seen = false;
     v.controls = false;
     v.muted = true;
     b.type = "button";
     b.className = "play";
-    if (!hero || !calm.matches) box.appendChild(b);
+    box.appendChild(b);
     function show() {
       var on = !v.paused;
       b.innerHTML = on ? STOP : PLAY;
@@ -104,15 +104,48 @@ var RELEASES = "https://api.github.com/repositories/1508986276/releases?per_page
     function run() { var p = v.play(); if (p && p.catch) p.catch(show); }
     function press() { stopped = !v.paused; if (stopped) v.pause(); else run(); }
     b.addEventListener("click", press);
-    if (!hero) v.addEventListener("click", press);
+    v.addEventListener("click", press);
     ["play", "pause"].forEach(function (n) { v.addEventListener(n, show); });
     if (stopped) { v.autoplay = false; v.pause(); }
     show();
     if (window.IntersectionObserver) new IntersectionObserver(function (es) {
       seen = es[es.length - 1].isIntersecting;
       if (!seen) v.pause(); else if (!stopped) run();
-    }, { threshold: hero ? .15 : .35 }).observe(v);
+    }, { threshold: .35 }).observe(v);
   });
+
+  /* ---- the spray: numbers and lines run with the film. Measured in the two recordings, 20 times a second, in points of a screen 1080 high ---- */
+  var SPRAY = { off: [0,6,5,16,30,35,48,54,69,71,84,104,113,123,137,153,164,183,199,211,224,235,253,259,273,286,298,316,325,343,359,367,381,394,414,435,442,454,467,491,501,520,540,552,568,581,596,607,622,631,645,665,678,691,704,716,736,753,767,787,797,808,823,848,866,876,885,900],
+    on: [0,-8,-4,-5,-13,-8,-5,-12,-7,-13,-6,-1,-5,-1,-5,-7,-12,-10,-8,-15,-6,-4,-3,-1,-6,0,-7,-5,-14,-10,-5,-14,-6,-3,-3,-6,-4,2,-3,5,4,6,3,3,16,12,16,10,10,21,7,18,16,18,22,22,32,26,26,25,28,32,28,31,32,30,40,33] };
+  var race = $(".spray video"), until = $("#so-far rect"), climbs = $$("[data-climb]");
+  function at(v, t) {   /* the highest so far, as a part of the screen's height */
+    var i = Math.min(v.length - 1, Math.floor((t - .45) / .05)), top = 0;
+    for (; i >= 0; i--) top = Math.max(top, v[i]);
+    return Math.round(top / 10.8) + "%";
+  }
+  function step() {
+    var t = race.currentTime;
+    until.setAttribute("width", Math.min(1000, t / 4.25 * 1000));
+    climbs.forEach(function (e) { var s = at(SPRAY[e.getAttribute("data-climb")], t); if (e.textContent !== s) e.textContent = s; });
+    if (!race.paused) requestAnimationFrame(step);
+  }
+  race.addEventListener("play", function () { requestAnimationFrame(step); });
+  race.addEventListener("seeked", step);
+
+  /* ---- the cards: the one below goes back a little and gets darker while the next one comes over it ---- */
+  var cards = $$(".card"), stacked = window.matchMedia("(min-width: 1100px) and (min-height: 700px)"), moving = false;
+  function stack() {
+    moving = false;
+    cards.forEach(function (c, i) {
+      var n = cards[i + 1], p = 0;
+      if (n && stacked.matches) p = Math.max(0, Math.min(1, 1 - (n.getBoundingClientRect().top - c.getBoundingClientRect().top) / c.offsetHeight));
+      c.style.setProperty("--under", (p * .62).toFixed(3));
+      c.style.transform = p && !calm.matches ? "scale(" + (1 - p * .045).toFixed(4) + ")" : "";
+    });
+  }
+  function slide() { if (!moving) { moving = true; requestAnimationFrame(stack); } }
+  addEventListener("scroll", slide, { passive: true });
+  addEventListener("resize", slide);
 
   /* ---- the bar: the glass piece slides to where you are, as in KJ ---- */
   var nav = $(".bar nav"), here = nav.insertBefore(document.createElement("span"), nav.firstChild), now = null;
@@ -155,15 +188,15 @@ var RELEASES = "https://api.github.com/repositories/1508986276/releases?per_page
     addEventListener("pointermove", function (e) { mx = e.clientX; my = e.clientY; if (!due) { due = true; requestAnimationFrame(light); } }, { passive: true });
   }
 
-  /* ---- copy the Discord name ---- */
+  /* ---- copy the number or the Discord name ---- */
   var toast = $(".toast"), gone = 0;
   function say(t) { toast.textContent = t; toast.classList.add("on"); clearTimeout(gone); gone = setTimeout(function () { toast.classList.remove("on"); }, 1800); }
   $$("[data-copy]").forEach(function (b) {
     b.hidden = false;
     b.addEventListener("click", function () {
       var t = b.getAttribute("data-copy");
-      if (!navigator.clipboard) { say("The name is " + t); return; }
-      navigator.clipboard.writeText(t).then(function () { say("Copied: " + t); }, function () { say("The name is " + t); });
+      if (!navigator.clipboard) { say(t); return; }
+      navigator.clipboard.writeText(t).then(function () { say("Copied: " + t); }, function () { say(t); });
     });
   });
 })();
