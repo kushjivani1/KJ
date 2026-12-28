@@ -25,7 +25,8 @@ float gun(vec2 p, float lx, out float a){
   float up=texture(G,u-vec2(0.,.0065)).a, dn=texture(G,u+vec2(0.,.006)).a;
   float b=exp(-pow((u.x+u.y*.10-lx)*3.1,2.)), wide=exp(-pow((u.x-lx)*1.25,2.));
   float l=c.r/max(c.a,.001);
-  float v=l*(.20+.62*wide+1.55*b)+pow(l,2.2)*b*1.6+sat(c.a-up)*(.16+.9*wide+.7*b)+sat(c.a-dn)*.10*wide;
+  float v=l*(.15+.42*wide+.60*b)+l*l*(.55*wide+1.9*b)+sat(c.a-up)*(.12+.5*wide+.45*b)+sat(c.a-dn)*.08*wide;
+  v=v/(1.+max(0.,v-.5)*.72);                                           // bright steel gets closer to white, not there: the same as in KJ
   return v*c.a;
 }
 float back(vec2 p){
