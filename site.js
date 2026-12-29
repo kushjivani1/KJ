@@ -89,14 +89,14 @@ var RELEASES = "https://api.github.com/repositories/1508986276/releases?per_page
   /* ---- the clips: they run while you can see them, and each has a button to stop it ---- */
   var PLAY = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 3.2v13.6c0 .6.7 1 1.2.7l10.6-6.8c.5-.3.5-1 0-1.4L6.7 2.5c-.5-.3-1.2.1-1.2.7z"/></svg>';
   var STOP = '<svg viewBox="0 0 20 20" aria-hidden="true"><rect x="4.5" y="3" width="4" height="14" rx="1.2"/><rect x="11.5" y="3" width="4" height="14" rx="1.2"/></svg>';
-  function button(box, press) {
+  function button(box, press, name) {
     var b = box.appendChild(document.createElement("button"));
     b.type = "button";
     b.addEventListener("click", press);
     return function (on) {
       b.className = on ? "play" : "play paused";
       b.innerHTML = on ? STOP : PLAY;
-      b.setAttribute("aria-label", on ? "Stop the clip" : "Play the clip");
+      b.setAttribute("aria-label", (on ? "Stop the clip: " : "Play the clip: ") + name());
     };
   }
   function run(v, failed) { var p = v.play(); if (p && p.catch) p.catch(failed || function () {}); }
@@ -108,9 +108,17 @@ var RELEASES = "https://api.github.com/repositories/1508986276/releases?per_page
     v.controls = false;
     v.muted = true;
     if (v.closest(".window")) return;
-    var stopped = calm.matches || thrifty;
+    var stopped = calm.matches || thrifty, title = $("h3", v.closest("figure")) || $("h2", v.closest("section")), sharp = v.getAttribute("data-poster");
+    if (v.hidden) {   /* its picture stands behind it until it runs */
+      v.hidden = false;
+      v.addEventListener("playing", function () { v.classList.add("runs"); });
+    }
+    if (sharp && innerWidth > 760 && innerHeight > 500 && window.IntersectionObserver) {   /* the page comes with small pictures; large screens get the sharp one shortly before it is seen */
+      var near = new IntersectionObserver(function (es) { if (es[es.length - 1].isIntersecting) { v.poster = sharp; near.disconnect(); } }, { rootMargin: "1200px" });
+      near.observe(v);
+    }
     function press() { stopped = !v.paused; if (stopped) v.pause(); else run(v, show); }
-    var draw = button(v.parentNode, press);
+    var draw = button(v.parentNode, press, function () { return title ? title.textContent : "KJ"; });
     function show() { draw(!v.paused); }
     v.addEventListener("click", press);
     ["play", "pause"].forEach(function (n) { v.addEventListener(n, show); });
@@ -120,7 +128,9 @@ var RELEASES = "https://api.github.com/repositories/1508986276/releases?per_page
 
   /* ---- inside KJ: one window, and KJ's bar under it. It goes from page to page by itself until you choose one ---- */
   (function () {
-    var win = $(".window"), bar = $(".tabs"), tabs = $$("button", bar), rooms = $$(".place", win), glow = $(".glow"), at = document.createElement("span");
+    var win = $(".window"), bar = $(".tabs"), glow = $(".glow");
+    if (!win || !bar || !glow) return;
+    var tabs = $$("button", bar), rooms = $$(".place", win), at = document.createElement("span");
     var now = -1, stopped = calm.matches || thrifty, seen = false, chosen = false, pen = glow.getContext("2d"), last = 0;
     at.className = "at";
     at.setAttribute("aria-hidden", "true");
@@ -130,7 +140,7 @@ var RELEASES = "https://api.github.com/repositories/1508986276/releases?per_page
     rooms.forEach(function (r) { r.setAttribute("role", "tabpanel"); });
     var stage = win.appendChild(document.createElement("div"));
     stage.className = "stage";
-    var draw = button(stage, press);
+    var draw = button(stage, press, function () { return $("h3", rooms[now]).textContent; });
     function film() { return $("video", rooms[now]); }
     function place() { var b = tabs[now]; at.style.width = b.offsetWidth + "px"; at.style.transform = "translateX(" + b.offsetLeft + "px)"; }
     function press() { stopped = !film().paused; if (stopped) film().pause(); else run(film(), show); }
@@ -182,6 +192,7 @@ var RELEASES = "https://api.github.com/repositories/1508986276/releases?per_page
       chosen = true;
       go((n + tabs.length) % tabs.length, true);
     });
+    bar.addEventListener("focusin", function (e) { if (e.target.matches(":focus-visible")) chosen = true; });   /* somebody is here with the keyboard: the page stays */
     addEventListener("resize", place);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(place);
     go(0);
@@ -203,8 +214,10 @@ var RELEASES = "https://api.github.com/repositories/1508986276/releases?per_page
     climbs.forEach(function (e) { var s = at(SPRAY[e.getAttribute("data-climb")], t); if (e.textContent !== s) e.textContent = s; });
     if (!race.paused) requestAnimationFrame(step);
   }
-  race.addEventListener("play", function () { requestAnimationFrame(step); });
-  race.addEventListener("seeked", step);
+  if (race && until) {
+    race.addEventListener("play", function () { requestAnimationFrame(step); });
+    race.addEventListener("seeked", step);
+  }
 
   /* ---- the bar: the glass piece slides to where you are, as in KJ ---- */
   var nav = $(".bar nav"), here = nav.insertBefore(document.createElement("span"), nav.firstChild), now = null;
@@ -215,7 +228,7 @@ var RELEASES = "https://api.github.com/repositories/1508986276/releases?per_page
     here.style.opacity = on ? 1 : 0;
     if (on) { here.style.width = now.offsetWidth + "px"; here.style.transform = "translateX(" + now.offsetLeft + "px)"; }
   }
-  var places = $$("a", nav).map(function (a) { return { a: a, part: $(a.getAttribute("href")) }; }), waiting = false;
+  var places = $$("a", nav).map(function (a) { return { a: a, part: $(a.getAttribute("href")) }; }).filter(function (p) { return p.part; }), waiting = false;
   function where() {
     waiting = false;
     var line = innerHeight * .45, found = null;
@@ -249,13 +262,17 @@ var RELEASES = "https://api.github.com/repositories/1508986276/releases?per_page
 
   /* ---- the guns: the arrows, dragging with the mouse, and the names that move a little slower than the guns ---- */
   (function () {
-    var row = $(".rack ul"), guns = $$("li", row), turn = $(".turn"), arrows = $$("button", turn), due = false, mid = 0, from = null;
-    if (!guns.length) return;
+    var row = $(".rack ul"), turn = $(".turn");
+    if (!row || !turn || !$("li", row)) return;
+    var guns = $$("li", row), arrows = $$("button", turn), due = false, mid = 0, from = null, goal = null, rest = 0;   /* goal: the gun the row is sliding to, so quick clicks add up */
     turn.hidden = false;
     function step(d) {
-      var g = guns[Math.max(0, Math.min(guns.length - 1, mid + d))];
+      goal = Math.max(0, Math.min(guns.length - 1, (goal === null ? mid : goal) + d));
+      var g = guns[goal];
+      still();
       row.scrollTo({ left: g.offsetLeft - (row.clientWidth - g.offsetWidth) / 2, behavior: calm.matches ? "auto" : "smooth" });
     }
+    function still() { clearTimeout(rest); rest = setTimeout(function () { goal = null; }, 200); }
     function draw() {
       due = false;
       var c = row.scrollLeft + row.clientWidth / 2, w = guns[0].offsetWidth, best = 9;
@@ -266,11 +283,11 @@ var RELEASES = "https://api.github.com/repositories/1508986276/releases?per_page
         g.style.setProperty("--a", calm.matches ? 0 : a.toFixed(3));
         g.style.setProperty("--p", calm.matches ? 0 : Math.max(-1, Math.min(1, p)).toFixed(3));
       });
-      arrows[0].disabled = mid === 0;
-      arrows[1].disabled = mid === guns.length - 1;
+      arrows[0].setAttribute("aria-disabled", mid === 0);
+      arrows[1].setAttribute("aria-disabled", mid === guns.length - 1);
     }
     function later() { if (!due) { due = true; requestAnimationFrame(draw); } }
-    row.addEventListener("scroll", later, { passive: true });
+    row.addEventListener("scroll", function () { later(); still(); }, { passive: true });
     addEventListener("resize", later);
     arrows[0].addEventListener("click", function () { step(-1); });
     arrows[1].addEventListener("click", function () { step(1); });
@@ -279,7 +296,7 @@ var RELEASES = "https://api.github.com/repositories/1508986276/releases?per_page
       e.preventDefault();
       step(e.key === "ArrowRight" ? 1 : -1);
     });
-    row.addEventListener("pointerdown", function (e) { if (e.pointerType === "mouse" && e.button === 0) from = { x: e.clientX, left: row.scrollLeft, mid: mid }; });
+    row.addEventListener("pointerdown", function (e) { goal = null; if (e.pointerType === "mouse" && e.button === 0) from = { x: e.clientX, left: row.scrollLeft, mid: mid }; });
     addEventListener("pointermove", function (e) {
       if (!from) return;
       if (Math.abs(e.clientX - from.x) > 4) row.classList.add("drag");
@@ -291,6 +308,7 @@ var RELEASES = "https://api.github.com/repositories/1508986276/releases?per_page
       from = null;
       if (!row.classList.contains("drag")) return;
       if (Math.abs(d) > 60 && mid === was) mid = Math.max(0, Math.min(guns.length - 1, was + (d < 0 ? 1 : -1)));
+      goal = null;
       step(0);
       setTimeout(function () { row.classList.remove("drag"); }, 420);
     });
@@ -330,13 +348,14 @@ var RELEASES = "https://api.github.com/repositories/1508986276/releases?per_page
     });
   })();
 
-  /* ---- WhatsApp, always in reach, but not over the first picture and the contacts ---- */
+  /* ---- WhatsApp, always in reach, but not over the first picture, the two downloads and the contacts ---- */
   (function () {
-    var chat = $(".chat"), first = true, end = false;
-    function set() { chat.classList.toggle("away", first || end); }
-    set();
-    watch($(".hero"), .25, function (s) { first = s; set(); });
-    watch($("#contact"), .12, function (s) { end = s; set(); });
+    var chat = $(".chat"), over = {};
+    if (!chat) return;
+    [[".hero", .25], [".panels", .12], ["#contact", .12]].forEach(function (p) {
+      var e = $(p[0]);
+      if (e) watch(e, p[1], function (s) { over[p[0]] = s; chat.classList.toggle("away", !!(over[".hero"] || over[".panels"] || over["#contact"])); });
+    });
   })();
 
   /* ---- copy the number or the Discord name ---- */

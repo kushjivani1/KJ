@@ -2,14 +2,14 @@
    Every few seconds a band of light runs along the gun and leaves another finish behind it: black, gold, yellow and black, violet, and black again.
    Pictures: img/hero-gun.webp (the light and the shape of the gun, cut out) and img/hero-kj.webp (red and green: which way the glass leans; blue: where there is
    glass). Later, when the first picture is on the screen: img/hero-gold.webp, hero-yellow.webp, hero-violet.webp (colour without light; alpha: where the gun is
-   painted). Narrow screens get the smaller ones, -s. Without WebGL 2 the page shows img/hero.webp, a still made with this file.
+   painted). Narrow screens get the smaller ones, -s. Without WebGL 2 the page shows img/hero.webp (upright phones: hero-p.webp), a still made with this file.
    ?still in the address: one picture that doesn't move. ?still=1 to 3: in that finish; ?still=1.5: the band half way from 1 to 2. */
 (function () {
   "use strict";
   var box = document.querySelector(".poster"), cv = box && box.querySelector("canvas");
   if (!cv) return;
   var ask = /[?&]still(?:=([\d.]+))?/.exec(location.search), fixed = !!ask, calm = matchMedia("(prefers-reduced-motion: reduce)").matches, pose = fixed && +ask[1] || 0;
-  function still() { var i = new Image(); i.src = "img/hero.webp"; i.alt = ""; i.className = "still"; cv.replaceWith(i); }
+  function still() { var i = new Image(); i.src = innerWidth <= 760 && innerHeight > innerWidth ? "img/hero-p.webp" : "img/hero.webp"; i.alt = ""; i.className = "still"; cv.replaceWith(i); }
   var gl = cv.getContext("webgl2", { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: "high-performance", preserveDrawingBuffer: fixed });
   if (!gl) return still();
   var small = innerWidth < 900 || gl.getParameter(gl.MAX_TEXTURE_SIZE) < 4096, S = small ? "-s.webp" : ".webp";
@@ -162,6 +162,7 @@ void main(){
   function paint(t, dt) {
     var asp = W / H, on = Math.min(1, t / 1.5), up = Math.min(1, Math.max(0, (t - .35) / 1.2)); on = 1 - Math.pow(1 - on, 3); up = 1 - Math.pow(1 - up, 3);
     var kw = Math.min(1.34, asp * (asp < 1 ? 1.12 : .66)), gw = Math.min(1.78, Math.max(asp * .90, asp < 1 ? 1.15 : 0)), cy = asp < 1 ? -.045 : -.035;
+    if (innerHeight < 500 && asp > 1) { kw = Math.min(kw, 1.02); gw = Math.min(gw, 1.7); cy = .10; }         // a phone held sideways: smaller and lower, so the bar doesn't lie over the letters
     gl.useProgram(pr); gl.viewport(0, 0, W, H);
     gl.uniform2f(at.R, W, H); gl.uniform2f(at.M, mx, my); gl.uniform1f(at.T, t % 60); gl.uniform1f(at.On, on); gl.uniform1f(at.Up, up); gl.uniform1f(at.Raw, raw);
     gl.uniform4f(at.Kj, -mx * .012, cy - my * .006 + (1 - up) * .03, kw, lod); gl.uniform3f(at.Gun, mx * .016, cy + .018, gw);
