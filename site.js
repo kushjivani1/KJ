@@ -70,6 +70,7 @@ var RELEASES = "https://api.github.com/repositories/1508986276/releases?per_page
       e.textContent = "";
       news.forEach(function (t) { e.appendChild(document.createElement("li")).textContent = t; });
     });
+    $$("[data-only]").forEach(function (e) { e.hidden = e.getAttribute("data-only") !== v.number; });
     put("new", "older", function (e) {
       $$("li[data-v]", e).forEach(function (li) { if (list.some(function (o) { return o.number === li.getAttribute("data-v"); })) e.removeChild(li); });
       var first = $("li", e);
@@ -88,31 +89,104 @@ var RELEASES = "https://api.github.com/repositories/1508986276/releases?per_page
   /* ---- the clips: they run while you can see them, and each has a button to stop it ---- */
   var PLAY = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 3.2v13.6c0 .6.7 1 1.2.7l10.6-6.8c.5-.3.5-1 0-1.4L6.7 2.5c-.5-.3-1.2.1-1.2.7z"/></svg>';
   var STOP = '<svg viewBox="0 0 20 20" aria-hidden="true"><rect x="4.5" y="3" width="4" height="14" rx="1.2"/><rect x="11.5" y="3" width="4" height="14" rx="1.2"/></svg>';
+  function button(box, press) {
+    var b = box.appendChild(document.createElement("button"));
+    b.type = "button";
+    b.addEventListener("click", press);
+    return function (on) {
+      b.className = on ? "play" : "play paused";
+      b.innerHTML = on ? STOP : PLAY;
+      b.setAttribute("aria-label", on ? "Stop the clip" : "Play the clip");
+    };
+  }
+  function run(v, failed) { var p = v.play(); if (p && p.catch) p.catch(failed || function () {}); }
+  function watch(e, part, set) {
+    if (window.IntersectionObserver) new IntersectionObserver(function (es) { set(es[es.length - 1].isIntersecting); }, { threshold: part }).observe(e);
+    else set(true);
+  }
   $$("video").forEach(function (v) {
-    var box = v.parentNode, b = document.createElement("button"), stopped = calm.matches || thrifty, seen = false;
     v.controls = false;
     v.muted = true;
-    b.type = "button";
-    b.className = "play";
-    box.appendChild(b);
-    function show() {
-      var on = !v.paused;
-      b.innerHTML = on ? STOP : PLAY;
-      b.classList.toggle("paused", !on);
-      b.setAttribute("aria-label", on ? "Stop the clip" : "Play the clip");
-    }
-    function run() { var p = v.play(); if (p && p.catch) p.catch(show); }
-    function press() { stopped = !v.paused; if (stopped) v.pause(); else run(); }
-    b.addEventListener("click", press);
+    if (v.closest(".window")) return;
+    var stopped = calm.matches || thrifty;
+    function press() { stopped = !v.paused; if (stopped) v.pause(); else run(v, show); }
+    var draw = button(v.parentNode, press);
+    function show() { draw(!v.paused); }
     v.addEventListener("click", press);
     ["play", "pause"].forEach(function (n) { v.addEventListener(n, show); });
-    if (stopped) { v.autoplay = false; v.pause(); }
     show();
-    if (window.IntersectionObserver) new IntersectionObserver(function (es) {
-      seen = es[es.length - 1].isIntersecting;
-      if (!seen) v.pause(); else if (!stopped) run();
-    }, { threshold: .35 }).observe(v);
+    watch(v, .35, function (seen) { if (!seen) v.pause(); else if (!stopped) run(v, show); });
   });
+
+  /* ---- inside KJ: one window, and KJ's bar under it. It goes from page to page by itself until you choose one ---- */
+  (function () {
+    var win = $(".window"), bar = $(".tabs"), tabs = $$("button", bar), rooms = $$(".place", win), glow = $(".glow"), at = document.createElement("span");
+    var now = -1, stopped = calm.matches || thrifty, seen = false, chosen = false, pen = glow.getContext("2d"), last = 0;
+    at.className = "at";
+    at.setAttribute("aria-hidden", "true");
+    bar.insertBefore(at, bar.firstChild);
+    bar.hidden = false;
+    win.classList.add("live");
+    rooms.forEach(function (r) { r.setAttribute("role", "tabpanel"); });
+    var stage = win.appendChild(document.createElement("div"));
+    stage.className = "stage";
+    var draw = button(stage, press);
+    function film() { return $("video", rooms[now]); }
+    function place() { var b = tabs[now]; at.style.width = b.offsetWidth + "px"; at.style.transform = "translateX(" + b.offsetLeft + "px)"; }
+    function press() { stopped = !film().paused; if (stopped) film().pause(); else run(film(), show); }
+    function show() { draw(!film().paused); }
+    function go(i, focus) {
+      if (i === now) { if (stopped) press(); return; }
+      var before = now < 0 ? null : film();
+      now = i;
+      rooms.forEach(function (r, n) { r.classList.toggle("on", n === i); });
+      tabs.forEach(function (b, n) { b.setAttribute("aria-selected", n === i ? "true" : "false"); b.tabIndex = n === i ? 0 : -1; });
+      if (focus) tabs[i].focus();
+      place();
+      at.style.setProperty("--done", 0);
+      if (before) {
+        before.pause();
+        setTimeout(function () { if (film() !== before) { before.classList.remove("runs"); if (before.readyState) before.currentTime = 0; } }, 460);
+      }
+      if (seen && !stopped) run(film(), show);
+      show();
+      light();
+    }
+    /* the light around the window has the colours of what is in it */
+    function light() {
+      var v = film(), pic = v.classList.contains("runs") && v.readyState > 1 ? v : $("img", rooms[now]);
+      if (pic.complete === false || pic.naturalWidth === 0) return;
+      pen.globalAlpha = .3;
+      pen.drawImage(pic, 0, 0, glow.width, glow.height);
+    }
+    function tick(t) {
+      var v = film();
+      if (v.duration) at.style.setProperty("--done", (v.currentTime / v.duration).toFixed(4));
+      if (t - last > 90) { last = t; light(); }
+      if (!chosen && v.duration && v.currentTime > v.duration * .5) $("video", rooms[(now + 1) % rooms.length]).preload = "auto";
+      if (!v.paused) requestAnimationFrame(tick);
+    }
+    rooms.forEach(function (r, i) {
+      var v = $("video", r), pic = $("img", r);
+      v.addEventListener("click", press);
+      v.addEventListener("playing", function () { v.classList.add("runs"); if (i === now) requestAnimationFrame(tick); });
+      ["play", "pause"].forEach(function (n) { v.addEventListener(n, function () { if (i === now) show(); }); });
+      v.addEventListener("ended", function () { if (i !== now) return; if (chosen) run(v, show); else go((now + 1) % rooms.length); });
+      pic.addEventListener("load", function () { if (i === now) for (var n = 0; n < 9; n++) light(); });
+    });
+    tabs.forEach(function (b, i) { b.addEventListener("click", function () { chosen = true; go(i); }); });
+    bar.addEventListener("keydown", function (e) {
+      var n = { ArrowRight: now + 1, ArrowLeft: now - 1, Home: 0, End: tabs.length - 1 }[e.key];
+      if (n === undefined) return;
+      e.preventDefault();
+      chosen = true;
+      go((n + tabs.length) % tabs.length, true);
+    });
+    addEventListener("resize", place);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(place);
+    go(0);
+    watch(stage, .3, function (s) { seen = s; if (!s) film().pause(); else if (!stopped) run(film(), show); });
+  })();
 
   /* ---- the spray: numbers and lines run with the film. Measured in the two recordings, 20 times a second, in points of a screen 1080 high ---- */
   var SPRAY = { off: [0,6,5,16,30,35,48,54,69,71,84,104,113,123,137,153,164,183,199,211,224,235,253,259,273,286,298,316,325,343,359,367,381,394,414,435,442,454,467,491,501,520,540,552,568,581,596,607,622,631,645,665,678,691,704,716,736,753,767,787,797,808,823,848,866,876,885,900],
@@ -131,21 +205,6 @@ var RELEASES = "https://api.github.com/repositories/1508986276/releases?per_page
   }
   race.addEventListener("play", function () { requestAnimationFrame(step); });
   race.addEventListener("seeked", step);
-
-  /* ---- the cards: the one below goes back a little and gets darker while the next one comes over it ---- */
-  var cards = $$(".card"), stacked = window.matchMedia("(min-width: 1100px) and (min-height: 700px)"), moving = false;
-  function stack() {
-    moving = false;
-    cards.forEach(function (c, i) {
-      var n = cards[i + 1], p = 0;
-      if (n && stacked.matches) p = Math.max(0, Math.min(1, 1 - (n.getBoundingClientRect().top - c.getBoundingClientRect().top) / c.offsetHeight));
-      c.style.setProperty("--under", (p * .62).toFixed(3));
-      c.style.transform = p && !calm.matches ? "scale(" + (1 - p * .045).toFixed(4) + ")" : "";
-    });
-  }
-  function slide() { if (!moving) { moving = true; requestAnimationFrame(stack); } }
-  addEventListener("scroll", slide, { passive: true });
-  addEventListener("resize", slide);
 
   /* ---- the bar: the glass piece slides to where you are, as in KJ ---- */
   var nav = $(".bar nav"), here = nav.insertBefore(document.createElement("span"), nav.firstChild), now = null;
@@ -187,6 +246,98 @@ var RELEASES = "https://api.github.com/repositories/1508986276/releases?per_page
     };
     addEventListener("pointermove", function (e) { mx = e.clientX; my = e.clientY; if (!due) { due = true; requestAnimationFrame(light); } }, { passive: true });
   }
+
+  /* ---- the guns: the arrows, dragging with the mouse, and the names that move a little slower than the guns ---- */
+  (function () {
+    var row = $(".rack ul"), guns = $$("li", row), turn = $(".turn"), arrows = $$("button", turn), due = false, mid = 0, from = null;
+    if (!guns.length) return;
+    turn.hidden = false;
+    function step(d) {
+      var g = guns[Math.max(0, Math.min(guns.length - 1, mid + d))];
+      row.scrollTo({ left: g.offsetLeft - (row.clientWidth - g.offsetWidth) / 2, behavior: calm.matches ? "auto" : "smooth" });
+    }
+    function draw() {
+      due = false;
+      var c = row.scrollLeft + row.clientWidth / 2, w = guns[0].offsetWidth, best = 9;
+      guns.forEach(function (g, i) {
+        var p = (g.offsetLeft + w / 2 - c) / w, a = Math.min(1, Math.abs(p));
+        if (Math.abs(p) < best) { best = Math.abs(p); mid = i; }
+        if (Math.abs(p) > 1.6) return;
+        g.style.setProperty("--a", calm.matches ? 0 : a.toFixed(3));
+        g.style.setProperty("--p", calm.matches ? 0 : Math.max(-1, Math.min(1, p)).toFixed(3));
+      });
+      arrows[0].disabled = mid === 0;
+      arrows[1].disabled = mid === guns.length - 1;
+    }
+    function later() { if (!due) { due = true; requestAnimationFrame(draw); } }
+    row.addEventListener("scroll", later, { passive: true });
+    addEventListener("resize", later);
+    arrows[0].addEventListener("click", function () { step(-1); });
+    arrows[1].addEventListener("click", function () { step(1); });
+    row.addEventListener("keydown", function (e) {
+      if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+      e.preventDefault();
+      step(e.key === "ArrowRight" ? 1 : -1);
+    });
+    row.addEventListener("pointerdown", function (e) { if (e.pointerType === "mouse" && e.button === 0) from = { x: e.clientX, left: row.scrollLeft, mid: mid }; });
+    addEventListener("pointermove", function (e) {
+      if (!from) return;
+      if (Math.abs(e.clientX - from.x) > 4) row.classList.add("drag");
+      row.scrollLeft = from.left - (e.clientX - from.x);
+    });
+    addEventListener("pointerup", function (e) {
+      if (!from) return;
+      var d = e.clientX - from.x, was = from.mid;
+      from = null;
+      if (!row.classList.contains("drag")) return;
+      if (Math.abs(d) > 60 && mid === was) mid = Math.max(0, Math.min(guns.length - 1, was + (d < 0 ? 1 : -1)));
+      step(0);
+      setTimeout(function () { row.classList.remove("drag"); }, 420);
+    });
+    draw();
+  })();
+
+  /* ---- automatic sprint as keys. Your own W works too, while you can see them ---- */
+  (function () {
+    var box = $(".sprint");
+    if (!box) return;
+    var say = $("[data-say]", box), caps = {}, seen = false, hand = false, i = 0, timer = 0;
+    $$("[data-key]", box).forEach(function (g) { caps[g.getAttribute("data-key")] = g; });
+    var show = [["", "Hold W, and KJ holds Shift.", 1100], ["w", "Hold W, and KJ holds Shift.", 90], ["w shift", "Hold W, and KJ holds Shift.", 2300], ["w aim", "You aim: KJ lets go.", 1700], ["w", "You stop aiming.", 250], ["w shift", "A quarter of a second later you sprint again.", 2300]];
+    function light(keys, words) {
+      for (var k in caps) caps[k].classList.toggle("lit", keys.split(" ").indexOf(k) >= 0);
+      if (words && say.textContent !== words) say.textContent = words;
+    }
+    function next() {
+      clearTimeout(timer);
+      if (!seen || hand) return;
+      light(show[i][0], show[i][1]);
+      timer = setTimeout(next, show[i][2]);
+      i = (i + 1) % show.length;
+    }
+    if (calm.matches) { light("w shift"); return; }
+    watch(box, .6, function (s) { seen = s; hand = false; next(); });
+    addEventListener("keydown", function (e) {
+      if (!seen || e.ctrlKey || e.metaKey || e.altKey || (e.key !== "w" && e.key !== "W")) return;
+      hand = true;
+      clearTimeout(timer);
+      light("w shift", show[1][1]);
+    });
+    addEventListener("keyup", function (e) {
+      if (!hand || (e.key !== "w" && e.key !== "W")) return;
+      light("");
+      timer = setTimeout(function () { hand = false; i = 0; next(); }, 1200);
+    });
+  })();
+
+  /* ---- WhatsApp, always in reach, but not over the first picture and the contacts ---- */
+  (function () {
+    var chat = $(".chat"), first = true, end = false;
+    function set() { chat.classList.toggle("away", first || end); }
+    set();
+    watch($(".hero"), .25, function (s) { first = s; set(); });
+    watch($("#contact"), .12, function (s) { end = s; set(); });
+  })();
 
   /* ---- copy the number or the Discord name ---- */
   var toast = $(".toast"), gone = 0;
