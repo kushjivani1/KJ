@@ -180,7 +180,7 @@ video { cursor: pointer; }
 .tabs .at { position: absolute; left: 0; top: .55cqw; bottom: .55cqw; overflow: hidden; border-radius: 99px; background: linear-gradient(180deg, rgba(255, 255, 255, .26), rgba(255, 255, 255, .1)); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .5); transition: transform .42s cubic-bezier(.3, 1.3, .5, 1), width .3s; }
 .tabs .at::after { content: ""; position: absolute; inset: 0; background: rgba(255, 255, 255, .13); transform: scaleX(var(--done, 0)); transform-origin: 0 50%; }
 
-/* Simple and Full (only in the page when SIMPLE=1 is set, see page111.py) */
+/* Simple and Full */
 .simple { --pad: var(--gap); max-width: calc(1720px + 2 * var(--side)); margin-inline: auto; padding-top: var(--pad); }
 .simple figure { position: relative; overflow: hidden; width: min(100%, max(960px, (100svh - 130px) * 1.6)); margin: clamp(30px, 3.4vw, 60px) auto 0; border-radius: clamp(14px, 1.6vw, 30px); background: #050505; box-shadow: 0 0 0 1px rgba(255, 255, 255, .13); }
 .simple img, .simple video { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
@@ -189,6 +189,7 @@ video { cursor: pointer; }
 .simple ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 clamp(32px, 4.4vw, 84px); margin: clamp(30px, 3.4vw, 60px) 0 0; padding: 0; list-style: none; }
 .simple li { padding: 22px 0 24px; border-top: 1px solid var(--line); }
 .simple li p { margin-top: 5px; color: var(--muted); text-wrap: pretty; }
+.simple > .fine { margin-top: 14px; }
 
 /* the guns: swipe through them. The name stands behind the gun, as the letters do on the first picture */
 .guns { --pad: var(--gap); padding-inline: 0; padding-top: var(--pad); overflow: hidden; }
@@ -234,17 +235,8 @@ video { cursor: pointer; }
 .new li { padding: clamp(18px, 1.9vw, 28px) 0; border-top: 1px solid var(--line); font: 600 clamp(20px, 1.85vw, 27px)/1.32 var(--display); letter-spacing: -.016em; text-wrap: pretty; }
 .new li:last-child { border-bottom: 1px solid var(--line); }
 
-/* automatic sprint as keys: lit is pressed */
-.sprint { position: relative; margin-top: clamp(30px, 4vw, 64px); width: min(100%, 440px); }
-.sprint svg { display: block; width: 100%; height: auto; overflow: visible; }
-.sprint .cap { fill: url(#cap); stroke: rgba(255, 255, 255, .34); stroke-width: 1.25; transition: fill .16s; }
-.sprint g { transition: transform .16s, filter .2s; }
-.sprint text { fill: #d8d8d8; font: 600 21px var(--body); text-anchor: middle; transition: fill .16s; }
-.sprint .who { fill: var(--muted); font-size: 14px; font-weight: 500; }
-.sprint g.lit { transform: translateY(3px); filter: drop-shadow(0 0 16px rgba(255, 255, 255, .5)); }
-.sprint g.lit .cap { fill: #fff; }
-.sprint g.lit text { fill: #050505; }
-.sprint .fine { margin-top: 18px; min-height: 1.45em; }
+/* the picture beside "New in": a piece of KJ's window, as large as life or larger */
+.fresh { display: block; width: min(100%, 440px); height: auto; margin-top: clamp(30px, 4vw, 64px); border-radius: clamp(18px, 1.8vw, 28px); box-shadow: 0 0 0 1px rgba(255, 255, 255, .13); }
 
 /* download */
 .download { --pad: calc(var(--gap) * 1.15); max-width: calc(1720px + 2 * var(--side)); margin-inline: auto; padding-top: var(--pad); }
@@ -408,7 +400,7 @@ footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8p
   .bar { gap: 0; padding: 5px; }
   .bar .mark { padding: 0 8px 0 13px; font-size: 18px; }
   .bar nav a { padding: 0 9px; font-size: 13.5px; }
-  .bar nav a[href="#spray"], .bar nav a[href="#new"], .bar nav a[href="#help"] { display: none; }
+  .bar nav a[href="#spray"], .bar nav a[href="#simple"], .bar nav a[href="#new"], .bar nav a[href="#help"] { display: none; }
   .bar .btn { min-height: 40px; margin-left: 4px; padding: 0 15px; font-size: 14px; }
   .bar nav a, .bar .here { height: 40px; line-height: 40px; }
   .contact { padding: 84px 14px 20px; }

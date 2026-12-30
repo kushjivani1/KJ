@@ -315,39 +315,6 @@ var RELEASES = "https://api.github.com/repositories/1508986276/releases?per_page
     draw();
   })();
 
-  /* ---- automatic sprint as keys. Your own W works too, while you can see them ---- */
-  (function () {
-    var box = $(".sprint");
-    if (!box) return;
-    var say = $("[data-say]", box), caps = {}, seen = false, hand = false, i = 0, timer = 0;
-    $$("[data-key]", box).forEach(function (g) { caps[g.getAttribute("data-key")] = g; });
-    var show = [["", "Hold W, and KJ holds Shift.", 1100], ["w", "Hold W, and KJ holds Shift.", 90], ["w shift", "Hold W, and KJ holds Shift.", 2300], ["w aim", "You aim: KJ lets go.", 1700], ["w", "You stop aiming.", 250], ["w shift", "A quarter of a second later you sprint again.", 2300]];
-    function light(keys, words) {
-      for (var k in caps) caps[k].classList.toggle("lit", keys.split(" ").indexOf(k) >= 0);
-      if (words && say.textContent !== words) say.textContent = words;
-    }
-    function next() {
-      clearTimeout(timer);
-      if (!seen || hand) return;
-      light(show[i][0], show[i][1]);
-      timer = setTimeout(next, show[i][2]);
-      i = (i + 1) % show.length;
-    }
-    if (calm.matches) { light("w shift"); return; }
-    watch(box, .6, function (s) { seen = s; hand = false; next(); });
-    addEventListener("keydown", function (e) {
-      if (!seen || e.ctrlKey || e.metaKey || e.altKey || (e.key !== "w" && e.key !== "W")) return;
-      hand = true;
-      clearTimeout(timer);
-      light("w shift", show[1][1]);
-    });
-    addEventListener("keyup", function (e) {
-      if (!hand || (e.key !== "w" && e.key !== "W")) return;
-      light("");
-      timer = setTimeout(function () { hand = false; i = 0; next(); }, 1200);
-    });
-  })();
-
   /* ---- WhatsApp, always in reach, but not over the first picture, the two downloads and the contacts ---- */
   (function () {
     var chat = $(".chat"), over = {};
