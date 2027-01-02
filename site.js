@@ -311,6 +311,9 @@ var RELEASES = "https://api.github.com/repositories/1508986276/releases?per_page
     });
   })();
 
+  /* ---- "Older versions" on the first screen opens the list as well ---- */
+  $$('a[href="#older"]').forEach(function (a) { a.addEventListener("click", function () { $("#older").open = true; }); });
+
   /* ---- copy the number or the Discord name ---- */
   var toast = $(".toast"), gone = 0;
   function say(t) { toast.textContent = t; toast.classList.add("on"); clearTimeout(gone); gone = setTimeout(function () { toast.classList.remove("on"); }, 1800); }

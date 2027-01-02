@@ -1,6 +1,7 @@
 /* The first screen: the letters KJ in clear glass, standing in front of a gun, where KJ's Home has the gun in your hands. The glass bends what is behind it, and
    the light follows the mouse. Behind it is the page's own ground, the plain dark grey of the program (PsBack in shaders/glass.hlsl), so no edge is seen.
    Every few seconds a band of light runs along the gun and leaves another finish behind it: black, gold, yellow and black, violet, and black again.
+   The boxes under it (.wears) show which one it is; a click picks one, and then it stays.
    Pictures: img/hero-gun.webp (the light and the shape of the gun, cut out) and img/hero-kj.webp (red and green: which way the glass leans; blue: where there is
    glass). Later, when the first picture is on the screen: img/hero-gold.webp, hero-yellow.webp, hero-violet.webp (colour without light; alpha: where the gun is
    painted). Narrow screens get the smaller ones, -s. Without WebGL 2 the page shows img/hero.webp (upright phones: hero-p.webp), a still made with this file.
@@ -143,10 +144,10 @@ void main(){
     gl.activeTexture(gl.TEXTURE7); gl.bindTexture(gl.TEXTURE_2D, o); return soft(o);
   }
 
-  var W = 0, H = 0, top = 0, mid = 0, room = 1, strip = false, tiles = document.querySelector(".tiles"), words = document.querySelector(".what"), less = 1, steps = 0, mx = 0, my = 0, tx = 0, ty = 0, hand = -9, t0 = 0, last = 0, slow = 0, many = 0, pics = 0, seen = true, run = 0, none, coat = [], cycle = 0, turn = 0, raw = 1, lod = 0, cost = 99;
+  var W = 0, H = 0, top = 0, mid = 0, room = 1, strip = false, tiles = document.querySelector(".tiles"), words = document.querySelector(".what"), less = 1, steps = 0, mx = 0, my = 0, tx = 0, ty = 0, hand = -9, t0 = 0, last = 0, slow = 0, many = 0, pics = 0, seen = true, run = 0, none, coat = [], rest = 0, band = 0, turn = 0, aim = -1, pick = -1, ran = false, row = document.querySelector(".wears"), boxes = row ? [].slice.call(row.children) : [], lit = 0, raw = 1, lod = 0, cost = 99;
   function size() {
     var r = box.getBoundingClientRect(); top = r.top + scrollY; strip = innerWidth <= 760 || !tiles;
-    var hi = strip ? 0 : words.getBoundingClientRect().bottom - r.top + 12, low = strip ? 0 : tiles.getBoundingClientRect().top - r.top;    // the free place between the words and the tiles
+    var hi = strip ? 0 : words.getBoundingClientRect().bottom - r.top + 12, under = row && row.offsetHeight ? row : tiles, low = strip ? 0 : under.getBoundingClientRect().top - r.top - (under === row ? 14 : 0);    // the free place between the words and the boxes, or the tiles
     mid = strip ? 28 / r.height : hi / r.height - .5; room = strip ? 1 : Math.max(.1, (low - hi) / r.height);
     var a = Math.max(1, r.width * r.height), d = Math.min(devicePixelRatio || 1, r.width < 900 ? 2.5 : 2);
     d = Math.min(d, Math.sqrt(8300000 / a)) * less;                                                          // never more points than a 4K screen has
@@ -158,10 +159,13 @@ void main(){
   function wear(t, dt) {
     var n = coat.length + 1, from = 0, to = 0, k = 0;
     if (fixed) { from = Math.floor(pose) % n; k = pose % 1; to = (from + 1) % n; }
-    else if (n > NAMES.length && !calm) {                                                                    // only when all of them are there
-      cycle += dt; var wait = turn ? REST : FIRST; if (cycle > wait + RUN) { cycle -= wait + RUN; turn++; wait = REST; }
-      from = turn % n; to = (turn + 1) % n; k = Math.max(0, (cycle - wait) / RUN);
+    else if (n > NAMES.length) {                                                                             // only when all of them are there
+      if (calm) { if (pick >= 0) turn = pick; }                                                              // nothing moves by itself: a click changes it at once
+      else if (aim < 0) { rest += dt; if (pick >= 0 ? pick !== turn : rest > (ran ? REST : FIRST)) { aim = pick >= 0 ? pick : (turn + 1) % n; band = 0; ran = true; } }
+      else { band += dt / RUN; if (band >= 1) { turn = aim; aim = -1; rest = 0; } }
+      from = turn; to = aim < 0 ? turn : aim; k = aim < 0 ? 0 : band;
     }
+    var near = k > .5 ? to : from; if (near !== lit) { lit = near; boxes.forEach(function (b, i) { b.setAttribute("aria-pressed", i === lit ? "true" : "false"); }); }
     var x = -.16 + 1.32 * (k * .35 + ease(k) * .65), s = Math.min(1, Math.min(k, 1 - k) * 7), g = ease(k), a = GLOW[from], b = GLOW[to];
     put(2, coat[from - 1] || none); put(3, coat[to - 1] || none);
     gl.uniform4f(at.Fin, from ? 1 : 0, k > 0 && to ? 1 : 0, METAL[from], METAL[to]); gl.uniform2f(at.Sw, x, k > 0 ? s : 0);
@@ -170,7 +174,7 @@ void main(){
   function paint(t, dt) {
     var asp = W / H, on = Math.min(1, t / 1.5), up = Math.min(1, Math.max(0, (t - .35) / 1.2)); on = 1 - Math.pow(1 - on, 3); up = 1 - Math.pow(1 - up, 3);
     /* wide screens: between the words on the left and the round button on the right, above the tiles. Narrow ones: the picture is a strip of its own */
-    var wide = Math.min(W, 1500 * W / cv.clientWidth) / H, gw = strip ? asp * 1.02 : Math.min(wide * .80, room * 3.3), kw = gw * (strip ? .627 : .5875), ox = strip ? 0 : -wide * .045, cy = strip ? mid : mid + Math.min(room / 2, Math.max(gw * .13 + .04, room * .42)) - .015;
+    var wide = Math.min(W, 1500 * W / cv.clientWidth) / H, slim = innerWidth <= 1180, gw = strip ? asp * 1.02 : Math.min(wide * (slim ? .56 : .64), room * 2.75), kw = gw * (strip ? .627 : .5875), ox = strip ? 0 : slim ? wide * .015 : -wide * .075, cy = strip ? mid : mid + room / 2 - .012;
     gl.useProgram(pr); gl.viewport(0, 0, W, H);
     gl.uniform2f(at.R, W, H); gl.uniform2f(at.M, mx, my); gl.uniform1f(at.T, t % 60); gl.uniform1f(at.On, on); gl.uniform1f(at.Up, up); gl.uniform1f(at.Raw, raw);
     gl.uniform4f(at.Kj, ox - mx * .012, cy - my * .006 + (1 - up) * .03, kw, lod); gl.uniform3f(at.Gun, ox + mx * .016, cy + .018, gw);
@@ -207,9 +211,10 @@ void main(){
   function next() { if (!run && seen && !document.hidden) run = requestAnimationFrame(draw); }
   /* The colours, one after the other, when the page has nothing better to do. */
   function colours(i) {
-    if (i >= NAMES.length || calm && !fixed || navigator.connection && navigator.connection.saveData) return;
+    if (i >= NAMES.length) { if (row && !fixed) row.classList.add("on"); return; }
+    if (navigator.connection && navigator.connection.saveData) return;
     get("img/hero-" + NAMES[i] + S, false).then(function (b) {
-      (window.requestIdleCallback || setTimeout)(function () { if (gl.isContextLost()) return; coat[i] = tex(b, false); cycle = 0; pics = 0; if (fixed) requestAnimationFrame(draw); colours(i + 1); }, { timeout: 400 });
+      (window.requestIdleCallback || setTimeout)(function () { if (gl.isContextLost()) return; coat[i] = tex(b, false); rest = 0; pics = 0; if (fixed) requestAnimationFrame(draw); colours(i + 1); }, { timeout: 400 });
     }, function () { });
   }
 
@@ -229,5 +234,6 @@ void main(){
       hand = performance.now(); tx = (e.clientX / innerWidth - .5) * 2; ty = (e.clientY / innerHeight - .5) * 2;
     }, { passive: true });
   }).catch(function (e) { if (window.console) console.warn(e); still(); });
-  cv.addEventListener("webglcontextlost", function (e) { e.preventDefault(); seen = false; still(); });
+  boxes.forEach(function (b, i) { b.addEventListener("click", function () { pick = i; if (calm) requestAnimationFrame(draw); }); });
+  cv.addEventListener("webglcontextlost", function (e) { e.preventDefault(); seen = false; if (row) row.classList.remove("on"); still(); });
 })();
