@@ -221,6 +221,25 @@ video { cursor: pointer; }
 .film figcaption { position: absolute; left: max(36px, var(--edge) - var(--film)); right: 90px; bottom: clamp(20px, 3vw, 54px); z-index: 2; display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); align-items: end; gap: 10px clamp(28px, 4vw, 70px); pointer-events: none; }
 .film h3 { font-size: clamp(38px, 6.4vw, 118px); line-height: .92; letter-spacing: -.045em; }
 .film p { color: #ececec; font-size: clamp(17px, 1.45vw, 23px); line-height: 1.38; letter-spacing: -.01em; text-wrap: pretty; }
+/* KJ's own recordings of a match: nothing lies over them, the words stand under or beside them */
+.play-in { --pad: var(--gap); }
+.play-in .head { margin: 0 calc(var(--edge) - var(--film)) clamp(14px, 2vw, 36px); }
+.film.seen { overflow: visible; border-radius: 0; background: none; }
+.film.seen::after { display: none; }
+.film.seen video { aspect-ratio: 1628 / 986; border-radius: clamp(18px, 2.6vw, 44px); background: #070707; }   /* the shape is written here, so nothing jumps when the film loads */
+#zoom.seen video { aspect-ratio: 16 / 9; }
+.film.seen figcaption { position: static; align-items: start; padding: clamp(20px, 2.4vw, 34px) 0 clamp(40px, 5vw, 80px); margin: 0 calc(var(--edge) - var(--film)); }
+.film.seen h3 { font-size: clamp(38px, 5vw, 92px); }
+.film.seen .fine { margin-top: 14px; }
+.film.seen .marks { margin-top: 16px; }
+.film.seen .play { top: 16px; bottom: auto; }
+@media (min-width: 1500px) {   /* not larger than they were recorded, so they stay sharp */
+  .film.seen { display: grid; grid-template-columns: minmax(300px, 1fr) minmax(0, 1440px); align-items: end; }
+  .film.seen video { grid-area: 1 / 2; }
+  .film.seen figcaption { grid-area: 1 / 1; grid-template-columns: minmax(0, 1fr); gap: 20px; margin: 0; padding: 0 40px 34px calc(var(--edge) - var(--film)); pointer-events: auto; }
+  .film.seen h3 { font-size: clamp(42px, 3.1vw, 72px); line-height: .98; }
+}
+@media (max-width: 760px), (max-height: 500px) { #mortar.seen video { aspect-ratio: 1; } }   /* the phone's film is square: the card stays readable */
 
 /* the rest of the features, as a list */
 .more { max-width: calc(1720px + 2 * var(--side)); margin-inline: auto; padding-top: var(--gap); }
@@ -340,15 +359,9 @@ footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8p
 .toast.on { opacity: 1; transform: translate(-50%, 0); }
 [hidden] { display: none !important; }
 
+@media (max-width: 880px) { .bar nav a { padding: 0 10px; } }   /* eight words in the bar */
 @media (max-width: 1080px) { .steps { grid-template-columns: 1fr 1fr; } .ways { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 1500px) { .marks { gap: 10px 16px; font-size: 14px; } }
-@media (min-width: 1500px) {   /* the zoom's recording is 1472 wide: not larger than that, so it stays sharp */
-  #zoom { display: grid; grid-template-columns: minmax(300px, 1fr) minmax(0, 1472px); border-radius: 0; background: none; overflow: visible; }
-  #zoom::after { display: none; }
-  #zoom video { grid-area: 1 / 2; aspect-ratio: 16 / 9; border-radius: clamp(18px, 2.6vw, 44px); }
-  #zoom figcaption { position: static; grid-area: 1 / 1; align-self: end; grid-template-columns: minmax(0, 1fr); gap: 18px; padding: 0 40px 34px calc(var(--edge) - var(--film)); }
-  #zoom h3 { font-size: clamp(56px, 5vw, 92px); }
-}
 @media (max-width: 860px) {
   .head, .new, .less, .cols, .place .say, .film figcaption, .simple ul { grid-template-columns: minmax(0, 1fr); }
   .head { gap: 14px; }
@@ -392,6 +405,9 @@ footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8p
   .film::after { display: none; }
   .film figcaption { position: static; padding: 20px 16px 26px; }
   .play-in .film .play { bottom: auto; top: calc((100vw - 16px) * .5625 - 44px); }
+  .play-in .film.seen .play { top: 12px; right: 12px; }
+  .play-in .head { margin-inline: 12px; }
+  .film.seen figcaption { margin: 0; padding: 20px 16px 34px; }
   .play-in { padding-inline: 8px; }
   .more li { padding: 20px 0 22px; }
   .steps { grid-template-columns: minmax(0, 1fr); }
@@ -400,7 +416,7 @@ footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8p
   .bar { gap: 0; padding: 5px; }
   .bar .mark { padding: 0 8px 0 13px; font-size: 18px; }
   .bar nav a { padding: 0 9px; font-size: 13.5px; }
-  .bar nav a[href="#spray"], .bar nav a[href="#simple"], .bar nav a[href="#new"], .bar nav a[href="#help"] { display: none; }
+  .bar nav a[href="#spray"], .bar nav a[href="#simple"], .bar nav a[href="#guns"], .bar nav a[href="#new"], .bar nav a[href="#help"] { display: none; }
   .bar .btn { min-height: 40px; margin-left: 4px; padding: 0 15px; font-size: 14px; }
   .bar nav a, .bar .here { height: 40px; line-height: 40px; }
   .contact { padding: 84px 14px 20px; }
@@ -416,7 +432,7 @@ footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8p
   .steps a, details p a { padding-block: 12px; }
 }
 @media (max-width: 351px) {   /* the smallest phones */
-  .bar nav a[href="#guns"] { display: none; }
+  .bar nav a[href="#game"] { display: none; }
   .strip .btn { padding: 0 8px; font-size: 14.5px; letter-spacing: -.02em; }
   .way { padding: 16px 12px; }
   .way span { font-size: 14px; }
