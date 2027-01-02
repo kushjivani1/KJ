@@ -1,4 +1,5 @@
-/* The first screen: the letters KJ in clear glass, standing in front of a gun. The glass bends what is behind it, and the light follows the mouse.
+/* The first screen: the letters KJ in clear glass, standing in front of a gun, where KJ's Home has the gun in your hands. The glass bends what is behind it, and
+   the light follows the mouse. Behind it is the page's own ground, the plain dark grey of the program (PsBack in shaders/glass.hlsl), so no edge is seen.
    Every few seconds a band of light runs along the gun and leaves another finish behind it: black, gold, yellow and black, violet, and black again.
    Pictures: img/hero-gun.webp (the light and the shape of the gun, cut out) and img/hero-kj.webp (red and green: which way the glass leans; blue: where there is
    glass). Later, when the first picture is on the screen: img/hero-gold.webp, hero-yellow.webp, hero-violet.webp (colour without light; alpha: where the gun is
@@ -26,17 +27,22 @@ void main(){ ivec2 p=ivec2(gl_FragCoord.xy), z=textureSize(K,0)-1; vec2 s=vec2(0
 precision highp float;
 uniform vec2 R; uniform vec2 M; uniform float T; uniform float On; uniform float Up; uniform vec4 Kj; uniform vec3 Gun; uniform sampler2D G; uniform sampler2D K; uniform sampler2D Ca; uniform sampler2D Cb;
 uniform vec4 Fin;                                                     // how much there is of the finish before and after the band, and how much each is metal
-uniform vec2 Sw; uniform vec3 Glow; uniform float Raw;                // the band: where it is, how bright
+uniform vec2 Sw; uniform vec3 Glow; uniform float Raw; uniform vec2 Gr;                // the band: where it is, how bright
 out vec4 o;
 float hash(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
 float sat(float x){ return clamp(x,0.,1.); }
+// the page's ground at a point of this picture: it stands still while the page moves (Gr: where this picture begins on the screen, and its height, in heights of the screen)
+vec3 ground(vec2 p){
+  vec2 u=vec2(p.x*R.y/R.x+.5,Gr.x+(p.y+.5)*Gr.y), w=vec2((u.x-.5)*.9,u.y+.15);
+  float f=sat(1.-dot(w,w)*.72); f=f*f*(3.-2.*f); return vec3(.0400,.0410,.0445)+f*.05146*vec3(.97,.985,1.);
+}
 // light on paint or gold: its own colour in the light, and what shines on it, white on paint and golden on gold
 vec3 paint(vec3 c, float metal, float l, float low, float hot, float edge){
   float d=pow(l*mix(2.9,2.65,metal),mix(1.55,2.3,metal));
   vec3 v=c*d*low+mix(vec3(.85),c*1.7,metal)*(l*l*hot*mix(.34,1.7,metal))+mix(vec3(1.),c*1.35,.35+.6*metal)*edge;
   float m=max(v.r,max(v.g,v.b)); return v/(1.+max(0.,m-.62)*.62);
 }
-// everything behind the glass: a lamp, the gun with a light running over it, and light on the floor
+// everything behind the glass: a lamp, the gun with a light running over it, and its shadow on the floor
 // (gx, gy: how far one point of the screen goes here; asked for in the open, so that the places without a gun cost nothing)
 vec3 gun(vec2 p, vec2 gx, vec2 gy, float lx, out float a){
   vec2 s=vec2(Gun.z,Gun.z*1212./4056.), u=(p-Gun.xy)/s+.5; a=0.;
@@ -60,10 +66,10 @@ vec3 gun(vec2 p, vec2 gx, vec2 gy, float lx, out float a){
 }
 vec3 back(vec2 p, vec2 gx, vec2 gy){
   float lx=.5+M.x*.42, asp=R.x/R.y, a;
-  vec2 d=(p-vec2(M.x*asp*.16,Gun.y-.03)); d.x*=.55;
-  vec3 v=vec3(.115*exp(-dot(d,d)*5.5)*On)*mix(vec3(1.),Glow,.42);
-  float fl=Gun.y+Gun.z*.158;                                          // the floor, just under the magazine
-  vec2 f=p-vec2(M.x*asp*.10,fl+.05); f.x*=.32; f.y*=2.6; v+=.05*exp(-dot(f,f)*9.)*On*mix(vec3(1.),Glow,.6);
+  vec2 d=(p-vec2(Gun.x+M.x*asp*.12,Gun.y-.03)); d.x*=.55;
+  vec3 v=ground(p)+vec3(.016*exp(-dot(d,d)*6.)*On);
+  float fl=Gun.y+Gun.z*.158;                                          // under the magazine
+  vec2 f=p-vec2(Gun.x,fl+.03); f.x*=.42; f.y*=3.4; v*=1.-.38*exp(-dot(f,f)*9.)*On;
   vec3 g=gun(p,gx,gy,lx,a); return v*(1.-a)+g*On;
 }
 void main(){
@@ -84,13 +90,12 @@ void main(){
       float box=smoothstep(.52,.70,-n.y)*(1.-smoothstep(.80,.93,-n.y))*.30;                                  // a long lamp above, mirrored in the upper edges
       float band=exp(-pow((p.x-Kj.x+(p.y-Kj.y)*.55-M.x*.75)*3.2,2.))*.055*(1.-sl);
       float at=((p.x-Gun.x)/Gun.z+.5)-Sw.x; rim+=pow(sl,3.)*exp(-at*at*60.)*Sw.y*.35;                        // the band lights the edges of the glass as it passes
-      c=c*(1.-.35*sl)+vec3(.008+key+fill+rim+box+band)*On;
+      c=c*(1.-.35*sl)+vec3(.020+key*1.1+fill*1.25+rim*1.35+box*1.2+band)*On;
       col=mix(col,c,cov);
     }
   }
-  col*=1.-smoothstep(.36,.5,p.y);                                      // melts into the page below
-  col=col/(1.+col*.16);
-  col=max(col,vec3(.0118))+(hash(gl_FragCoord.xy+fract(T))-.5)/255.*1.4;
+  col=mix(col/(1.+max(col-.25,0.)*.16),ground(p),smoothstep(.42,.5,p.y));  // nothing is cut off at the edge
+  col+=(hash(gl_FragCoord.xy+fract(T))-.5)/255.*1.4;
   o=vec4(col,1.);
 }`;
   function sh(t, s) { var x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) throw gl.getShaderInfoLog(x); return x; }
@@ -102,7 +107,7 @@ void main(){
   try { pr = prog(FS); } catch (e) { if (window.console) console.warn(e); return still(); }
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-  ["R", "M", "T", "On", "Up", "Kj", "Gun", "G", "K", "Ca", "Cb", "Fin", "Sw", "Glow", "Raw"].forEach(function (n) { at[n] = gl.getUniformLocation(pr, n); });
+  ["R", "M", "T", "On", "Up", "Kj", "Gun", "G", "K", "Ca", "Cb", "Fin", "Sw", "Glow", "Raw", "Gr"].forEach(function (n) { at[n] = gl.getUniformLocation(pr, n); });
   var aniso = gl.getExtension("EXT_texture_filter_anisotropic"), fine = gl.getExtension("EXT_color_buffer_float") || gl.getExtension("EXT_color_buffer_half_float");
 
   /* A picture, unpacked beside the page and not on it, so nothing stands still meanwhile. */
@@ -138,9 +143,12 @@ void main(){
     gl.activeTexture(gl.TEXTURE7); gl.bindTexture(gl.TEXTURE_2D, o); return soft(o);
   }
 
-  var W = 0, H = 0, less = 1, steps = 0, mx = 0, my = 0, tx = 0, ty = 0, hand = -9, t0 = 0, last = 0, slow = 0, many = 0, pics = 0, seen = true, run = 0, none, coat = [], cycle = 0, turn = 0, raw = 1, lod = 0, cost = 99;
+  var W = 0, H = 0, top = 0, mid = 0, room = 1, strip = false, tiles = document.querySelector(".tiles"), words = document.querySelector(".what"), less = 1, steps = 0, mx = 0, my = 0, tx = 0, ty = 0, hand = -9, t0 = 0, last = 0, slow = 0, many = 0, pics = 0, seen = true, run = 0, none, coat = [], cycle = 0, turn = 0, raw = 1, lod = 0, cost = 99;
   function size() {
-    var r = box.getBoundingClientRect(), a = Math.max(1, r.width * r.height), d = Math.min(devicePixelRatio || 1, r.width < 900 ? 2.5 : 2);
+    var r = box.getBoundingClientRect(); top = r.top + scrollY; strip = innerWidth <= 760 || !tiles;
+    var hi = strip ? 0 : words.getBoundingClientRect().bottom - r.top + 12, low = strip ? 0 : tiles.getBoundingClientRect().top - r.top;    // the free place between the words and the tiles
+    mid = strip ? 28 / r.height : hi / r.height - .5; room = strip ? 1 : Math.max(.1, (low - hi) / r.height);
+    var a = Math.max(1, r.width * r.height), d = Math.min(devicePixelRatio || 1, r.width < 900 ? 2.5 : 2);
     d = Math.min(d, Math.sqrt(8300000 / a)) * less;                                                          // never more points than a 4K screen has
     W = Math.max(2, Math.round(r.width * d)); H = Math.max(2, Math.round(r.height * d));
     if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
@@ -161,11 +169,12 @@ void main(){
   }
   function paint(t, dt) {
     var asp = W / H, on = Math.min(1, t / 1.5), up = Math.min(1, Math.max(0, (t - .35) / 1.2)); on = 1 - Math.pow(1 - on, 3); up = 1 - Math.pow(1 - up, 3);
-    var kw = Math.min(1.34, asp * (asp < 1 ? 1.12 : .66)), gw = Math.min(1.78, Math.max(asp * .90, asp < 1 ? 1.15 : 0)), cy = asp < 1 ? -.045 : -.035;
-    if (innerHeight < 500 && asp > 1) { kw = Math.min(kw, 1.02); gw = Math.min(gw, 1.7); cy = .10; }         // a phone held sideways: smaller and lower, so the bar doesn't lie over the letters
+    /* wide screens: between the words on the left and the round button on the right, above the tiles. Narrow ones: the picture is a strip of its own */
+    var wide = Math.min(W, 1500 * W / cv.clientWidth) / H, gw = strip ? asp * 1.02 : Math.min(wide * .80, room * 3.3), kw = gw * (strip ? .627 : .5875), ox = strip ? 0 : -wide * .045, cy = strip ? mid : mid + Math.min(room / 2, Math.max(gw * .13 + .04, room * .42)) - .015;
     gl.useProgram(pr); gl.viewport(0, 0, W, H);
     gl.uniform2f(at.R, W, H); gl.uniform2f(at.M, mx, my); gl.uniform1f(at.T, t % 60); gl.uniform1f(at.On, on); gl.uniform1f(at.Up, up); gl.uniform1f(at.Raw, raw);
-    gl.uniform4f(at.Kj, -mx * .012, cy - my * .006 + (1 - up) * .03, kw, lod); gl.uniform3f(at.Gun, mx * .016, cy + .018, gw);
+    gl.uniform4f(at.Kj, ox - mx * .012, cy - my * .006 + (1 - up) * .03, kw, lod); gl.uniform3f(at.Gun, ox + mx * .016, cy + .018, gw);
+    gl.uniform2f(at.Gr, (top - scrollY) / innerHeight, H / W * cv.clientWidth / innerHeight);
     wear(t, dt); gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
   function draw(now) {
@@ -212,6 +221,7 @@ void main(){
     size(); if (!fixed) measure(); next();
     setTimeout(function () { colours(0); }, fixed ? 0 : 700);
     addEventListener("resize", function () { size(); if (calm || fixed) requestAnimationFrame(draw); });
+    if (calm) addEventListener("scroll", function () { if (seen && !run) run = requestAnimationFrame(draw); }, { passive: true });   // the ground behind it stands still
     document.addEventListener("visibilitychange", function () { last = 0; next(); });
     if (window.IntersectionObserver) new IntersectionObserver(function (es) { seen = es[es.length - 1].isIntersecting; last = 0; next(); }).observe(box);
     addEventListener("pointermove", function (e) {

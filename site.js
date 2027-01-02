@@ -64,7 +64,7 @@ var RELEASES = "https://api.github.com/repositories/1508986276/releases?per_page
     if (v.rust) file("rust", v.rust, v.when);
     put("new", "news", function (e) {
       if (!news.length) {   /* nothing written about it: the list in index.html stays only if it is about this version */
-        if (v.number !== e.getAttribute("data-for")) e.parentNode.hidden = $('a[href="#new"]').hidden = true;
+        if (v.number !== e.getAttribute("data-for")) { $("#new").hidden = true; $$('a[href="#new"]').forEach(function (a) { (a.closest("li") || a).hidden = true; }); }
         return;
       }
       e.textContent = "";
@@ -128,10 +128,10 @@ var RELEASES = "https://api.github.com/repositories/1508986276/releases?per_page
 
   /* ---- inside KJ: one window, and KJ's bar under it. It goes from page to page by itself until you choose one ---- */
   (function () {
-    var win = $(".window"), bar = $(".tabs"), glow = $(".glow");
-    if (!win || !bar || !glow) return;
+    var win = $(".window"), bar = $(".tabs");
+    if (!win || !bar) return;
     var tabs = $$("button", bar), rooms = $$(".place", win), at = document.createElement("span");
-    var now = -1, stopped = calm.matches || thrifty, seen = false, chosen = false, pen = glow.getContext("2d"), last = 0;
+    var now = -1, stopped = calm.matches || thrifty, seen = false, chosen = false;
     at.className = "at";
     at.setAttribute("aria-hidden", "true");
     bar.insertBefore(at, bar.firstChild);
@@ -160,29 +160,19 @@ var RELEASES = "https://api.github.com/repositories/1508986276/releases?per_page
       }
       if (seen && !stopped) run(film(), show);
       show();
-      light();
     }
-    /* the light around the window has the colours of what is in it */
-    function light() {
-      var v = film(), pic = v.classList.contains("runs") && v.readyState > 1 ? v : $("img", rooms[now]);
-      if (pic.complete === false || pic.naturalWidth === 0) return;
-      pen.globalAlpha = .3;
-      pen.drawImage(pic, 0, 0, glow.width, glow.height);
-    }
-    function tick(t) {
+    function tick() {
       var v = film();
       if (v.duration) at.style.setProperty("--done", (v.currentTime / v.duration).toFixed(4));
-      if (t - last > 90) { last = t; light(); }
       if (!chosen && v.duration && v.currentTime > v.duration * .5) $("video", rooms[(now + 1) % rooms.length]).preload = "auto";
       if (!v.paused) requestAnimationFrame(tick);
     }
     rooms.forEach(function (r, i) {
-      var v = $("video", r), pic = $("img", r);
+      var v = $("video", r);
       v.addEventListener("click", press);
       v.addEventListener("playing", function () { v.classList.add("runs"); if (i === now) requestAnimationFrame(tick); });
       ["play", "pause"].forEach(function (n) { v.addEventListener(n, function () { if (i === now) show(); }); });
       v.addEventListener("ended", function () { if (i !== now) return; if (chosen) run(v, show); else go((now + 1) % rooms.length); });
-      pic.addEventListener("load", function () { if (i === now) for (var n = 0; n < 9; n++) light(); });
     });
     tabs.forEach(function (b, i) { b.addEventListener("click", function () { chosen = true; go(i); }); });
     bar.addEventListener("keydown", function (e) {
@@ -219,9 +209,10 @@ var RELEASES = "https://api.github.com/repositories/1508986276/releases?per_page
     race.addEventListener("seeked", step);
   }
 
-  /* ---- the bar: the glass piece slides to where you are, as in KJ ---- */
-  var nav = $(".bar nav"), here = nav.insertBefore(document.createElement("span"), nav.firstChild), now = null;
-  here.className = "here glass";
+  /* ---- KJ's bar below: the lighter piece slides to where you are. It goes away while the bar of KJ's own window is on the screen, so there are never two ---- */
+  var nav = $(".dock"), here = nav.insertBefore(document.createElement("span"), nav.firstChild), now = null;
+  var head = $(".top"), hero = $(".hero"), simple = $("#simple"), film = $(".simple figure"), tabs = $(".tabs"), modes = $$(".seg a");
+  here.className = "here";
   here.setAttribute("aria-hidden", "true");
   function pill() {
     var on = now && now.offsetWidth;
@@ -229,11 +220,20 @@ var RELEASES = "https://api.github.com/repositories/1508986276/releases?per_page
     if (on) { here.style.width = now.offsetWidth + "px"; here.style.transform = "translateX(" + now.offsetLeft + "px)"; }
   }
   var places = $$("a", nav).map(function (a) { return { a: a, part: $(a.getAttribute("href")) }; }).filter(function (p) { return p.part; }), waiting = false;
+  places.push({ a: $('a[href="#menu"]', nav), part: simple }, { a: $('a[href="#new"]', nav), part: $("#download") });   /* Simple is inside KJ too, and the newest version is what you download */
+  function inside(part, line) { var r = part.getBoundingClientRect(); return r.top <= line && r.bottom > line; }
+  function bar(e, part) {   /* is the window's own bar, the lowest part of e, on the lower half of the screen? */
+    var r = e && e.getBoundingClientRect();
+    return !!r && r.height > 0 && r.bottom > innerHeight * .5 && r.bottom - r.height * part < innerHeight - 6;
+  }
   function where() {
     waiting = false;
-    var line = innerHeight * .45, found = null;
-    places.forEach(function (p) { var r = p.part.getBoundingClientRect(); if (r.top <= line && r.bottom > line) found = p.a; });
-    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) found = places[places.length - 1].a;
+    var line = innerHeight * .45, found = null, small = inside(simple, line);
+    places.forEach(function (p) { if (!p.part.hidden && inside(p.part, line)) found = p.a; });
+    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) found = $('a[href="#contact"]', nav);
+    head.classList.toggle("home", hero.getBoundingClientRect().bottom > innerHeight * .4);
+    nav.classList.toggle("away", bar(tabs, 1) || innerWidth > 760 && bar(film, .15));
+    modes.forEach(function (a, i) { a.classList.toggle("on", small === !i); });
     if (found === now) return;
     if (now) now.removeAttribute("aria-current");
     now = found;
@@ -245,20 +245,6 @@ var RELEASES = "https://api.github.com/repositories/1508986276/releases?per_page
   addEventListener("resize", function () { pill(); look(); });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(pill);
   where();
-
-  /* ---- the light on the glass edges follows the mouse ---- */
-  if (window.matchMedia("(hover: hover)").matches && !calm.matches) {
-    var shine = $$("[data-shine]"), mx = 0, my = 0, due = false;
-    var light = function () {
-      due = false;
-      shine.map(function (e) { return { e: e, r: e.getBoundingClientRect() }; }).forEach(function (o) {
-        if (o.r.bottom < -200 || o.r.top > innerHeight + 200) return;
-        o.e.style.setProperty("--x", Math.round(mx - o.r.left) + "px");
-        o.e.style.setProperty("--y", Math.round(my - o.r.top) + "px");
-      });
-    };
-    addEventListener("pointermove", function (e) { mx = e.clientX; my = e.clientY; if (!due) { due = true; requestAnimationFrame(light); } }, { passive: true });
-  }
 
   /* ---- the guns: the arrows, dragging with the mouse, and the names that move a little slower than the guns ---- */
   (function () {
