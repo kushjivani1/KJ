@@ -327,12 +327,6 @@ summary::after { content: ""; position: absolute; right: 6px; top: 50%; width: 8
 details[open] > summary::after { transform: translateY(4px) rotate(225deg); }
 summary:hover::after { border-color: #fff; }
 details p { max-width: 42em; padding-bottom: 17px; color: var(--muted); font-size: max(13.5px, calc(13.5 * var(--u))); text-wrap: pretty; }
-.older { margin-top: clamp(12px, 1.3vw, 20px); padding: 4px clamp(18px, 1.8vw, 28px); }
-.older ul { max-width: 660px; margin: 0; padding: 0 0 10px; list-style: none; }   /* the days stay near their versions */
-.older li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 20px; padding: 9px 0; }
-.older li > span { color: var(--muted); }
-.older .fine { flex-basis: 100%; max-width: none; font-size: 14px; padding: 4px 0 0; }
-.older > .fine { padding-bottom: 20px; }
 
 /* help */
 .cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px clamp(12px, 1.3vw, 20px); margin-top: 22px; }
@@ -482,8 +476,7 @@ footer p { margin: 0; }
   footer { padding-bottom: calc(var(--dock) + 34px); }
 }
 @media (pointer: coarse) {   /* easier to hit with a finger */
-  .older a, footer a, .tel { display: inline-block; padding-block: 11px; }
-  .older li { padding-block: 0; align-items: center; }
+  footer a, .tel { display: inline-block; padding-block: 11px; }
   .steps a, details p a { padding-block: 12px; }
 }
 @media (max-width: 359px) {   /* the smallest phones */

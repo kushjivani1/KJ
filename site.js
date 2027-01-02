@@ -1,7 +1,7 @@
 /* KJ's website. It asks GitHub for the list of KJ's versions and nothing else; it doesn't count visitors or store anything.
 
    RELEASES: the releases of KJ's page on GitHub, by the page's number (the same list KJ updates itself from). A new release
-   shows up here by itself. If GitHub doesn't answer, the page keeps the version that is written into index.html.
+   shows up here by itself, and only the newest one is shown. If GitHub doesn't answer, the page keeps the version that is written into index.html.
    A release has KJ-Version-<n>.exe and, from 1.7 on, KJ-Version-<n>-Rust.exe. Without the second one the page doesn't speak of Rust. */
 var RELEASES = "https://api.github.com/repositories/1508986276/releases?per_page=30";
 
@@ -28,7 +28,7 @@ var RELEASES = "https://api.github.com/repositories/1508986276/releases?per_page
         a.number = m[1];
         if (m[2]) rust = a; else main = a;
       });
-      if (main) list.push({ key: k, number: main.number, main: main, rust: rust && rust.number === main.number ? rust : null, when: new Date(r.published_at), notes: r.body || "" });
+      if (main) list.push({ key: k, number: main.number, main: main, rust: rust && rust.number === main.number ? rust : null, when: new Date(r.published_at), page: r.html_url, notes: r.body || "" });
     });
     return list.sort(function (a, b) {
       for (var i = 0; i < 5; i++) if (a.key[i] !== b.key[i]) return b.key[i] - a.key[i];
@@ -50,16 +50,12 @@ var RELEASES = "https://api.github.com/repositories/1508986276/releases?per_page
     put(kind, "date", function (e) { e.textContent = day(when); });
     put(kind, "sum", function (e) { e.textContent = (f.digest || "").replace("sha256:", "") || "The number is on KJ's GitHub page."; });
   }
-  function link(parent, f, text) {
-    var a = parent.appendChild(document.createElement("a"));
-    a.href = f.browser_download_url;
-    a.textContent = text;
-  }
   function newest(list) {
     var v = list[0], news = v && points(v.notes);
     if (!v) return;
     put("new", "number", function (e) { e.textContent = v.number; });
     file("new", v.main, v.when);
+    if (String(v.page).indexOf("https://github.com/") === 0) put("new", "page", function (e) { e.href = v.page; });
     put("rust", "part", function (e) { e.hidden = !v.rust; });
     if (v.rust) file("rust", v.rust, v.when);
     put("new", "news", function (e) {
@@ -71,17 +67,6 @@ var RELEASES = "https://api.github.com/repositories/1508986276/releases?per_page
       news.forEach(function (t) { e.appendChild(document.createElement("li")).textContent = t; });
     });
     $$("[data-only]").forEach(function (e) { e.hidden = e.getAttribute("data-only") !== v.number; });
-    put("new", "older", function (e) {
-      $$("li[data-v]", e).forEach(function (li) { if (list.some(function (o) { return o.number === li.getAttribute("data-v"); })) e.removeChild(li); });
-      var first = $("li", e);
-      list.slice(1).forEach(function (o) {
-        var li = document.createElement("li"), names = li.appendChild(document.createElement("div"));
-        link(names, o.main, "KJ Version " + o.number);
-        if (o.rust) { names.appendChild(document.createTextNode(" ")); link(names, o.rust, "Rust"); }
-        li.appendChild(document.createElement("span")).textContent = day(o.when);
-        e.insertBefore(li, first);
-      });
-    });
     pill();
   }
   if (window.fetch) fetch(RELEASES).then(function (r) { if (!r.ok) throw r.status; return r.json(); }).then(function (all) { newest(versions(all)); }).catch(function () {});
@@ -310,9 +295,6 @@ var RELEASES = "https://api.github.com/repositories/1508986276/releases?per_page
       if (e) watch(e, p[1], function (s) { over[p[0]] = s; chat.classList.toggle("away", !!(over[".hero"] || over[".panels"] || over["#contact"])); });
     });
   })();
-
-  /* ---- "Older versions" on the first screen opens the list as well ---- */
-  $$('a[href="#older"]').forEach(function (a) { a.addEventListener("click", function () { $("#older").open = true; }); });
 
   /* ---- copy the number or the Discord name ---- */
   var toast = $(".toast"), gone = 0;
